@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>操作日志 - 早餐系统管理</title>
+  <style>
+    :root {
+      --primary: #165DFF;
+      --primary-light: #E8F3FF;
+      --success: #00B42A;
+      --warning: #FF7D00;
+      --danger: #F53F3F;
+      --text-main: #1D2129;
+      --text-normal: #4E5969;
+      --text-weak: #86909C;
+      --border: #E5E6EB;
+      --bg-white: #FFFFFF;
+      --bg-page: #F7F8FA;
+      --bg-hover: #F2F3F5;
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --shadow: 0 2px 12px rgba(0,0,0,0.06);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg-page);
+    }
+
+    /* 布局 */
+    .layout {
+      display: flex;
+      height: 100%;
+    }
+
+    /* 侧边栏 */
+    .sidebar {
+      width: 220px;
+      background: var(--bg-white);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar-header {
+      padding: 24px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sidebar-header .logo {
+      width: 24px;
+      height: 24px;
+      color: var(--primary);
+    }
+
+    .sidebar-header h1 {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .sidebar-menu {
+      flex: 1;
+      padding: 12px 0;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 20px;
+      color: var(--text-normal);
+      text-decoration: none;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .menu-item:hover {
+      background: var(--bg-hover);
+    }
+
+    .menu-item.active {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 500;
+    }
+
+    .menu-item .icon {
+      width: 18px;
+      height: 18px;
+    }
+
+    /* 主内容区 */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    /* 顶部栏 */
+    .header {
+      height: 64px;
+      background: var(--bg-white);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .header-title h2 {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .header-user {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .header-user .time {
+      font-size: 14px;
+      color: var(--text-weak);
+    }
+
+    .header-user .admin {
+      font-size: 14px;
+      color: var(--text-main);
+      font-weight: 500;
+    }
+
+    .header-user .logout {
+      color: var(--danger);
+      font-size: 14px;
+      cursor: pointer;
+      transition: color 0.2s ease;
+    }
+
+    .header-user .logout:hover {
+      color: #D03020;
+    }
+
+    /* 内容区域 */
+    .content {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* 页面标题 */
+    .page-title {
+      margin-bottom: 8px;
+    }
+
+    .page-title h2 {
+      font-size: 28px;
+      color: var(--text-main);
+    }
+
+    .page-title p {
+      font-size: 14px;
+      color: var(--text-weak);
+    }
+
+    /* 筛选区域 */
+    .filter-area {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 20px;
+      background: var(--bg-white);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+    }
+
+    .filter-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+      flex: 1;
+    }
+
+    .filter-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 140px;
+    }
+
+    .filter-item label {
+      font-size: 13px;
+      color: var(--text-weak);
+      font-weight: 500;
+    }
+
+    .filter-input {
+      height: 40px;
+      padding: 0 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      outline: none;
+      transition: all 0.2s ease;
+      background: var(--bg-white);
+    }
+
+    .filter-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(22,93,255,0.1);
+    }
+
+    .date-range {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .date-range span {
+      color: var(--text-weak);
+      font-weight: 500;
+    }
+
+    /* 操作按钮组 */
+    .operate-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .operate-btn {
+      height: 40px;
+      padding: 0 16px;
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .operate-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .operate-btn:active {
+      transform: translateY(0);
+    }
+
+    .operate-btn.search {
+      background: var(--primary);
+      color: white;
+      min-width: 80px;
+      justify-content: center;
+    }
+
+    .operate-btn.search:hover {
+      background: #0F4BDB;
+      box-shadow: 0 4px 12px rgba(22,93,255,0.25);
+    }
+
+    .operate-btn.export {
+      background: var(--success);
+      color: white;
+    }
+
+    .operate-btn.export:hover {
+      background: #00A026;
+      box-shadow: 0 4px 12px rgba(0,180,42,0.25);
+    }
+
+    .operate-btn.clear {
+      background: var(--bg-hover);
+      color: var(--text-normal);
+      border: 1px solid var(--border);
+    }
+
+    .operate-btn.clear:hover {
+      background: #E5E6EB;
+    }
+
+    .operate-btn.delete {
+      background: var(--danger);
+      color: white;
+    }
+
+    .operate-btn.delete:hover {
+      background: #D03020;
+      box-shadow: 0 4px 12px rgba(245,63,63,0.25);
+    }
+
+    /* 表格卡片 */
+    .table-card {
+      background: var(--bg-white);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th {
+      padding: 16px;
+      text-align: left;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-main);
+      background: var(--bg-page);
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 16px;
+      text-align: left;
+      font-size: 14px;
+      color: var(--text-normal);
+      border-bottom: 1px solid var(--border);
+    }
+
+    tr {
+      transition: background 0.2s ease;
+    }
+
+    tr:hover {
+      background: var(--bg-hover);
+    }
+
+    /* 操作类型标签 */
+    .operate-tag {
+      padding: 4px 12px;
+      border-radius: 16px;
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-block;
+    }
+
+    .tag-login {
+      background: #E8F3FF;
+      color: var(--primary);
+    }
+
+    .tag-recharge {
+      background: var(--success-light);
+      color: var(--success);
+    }
+
+    .tag-update {
+      background: #FFF7E8;
+      color: var(--warning);
+    }
+
+    .tag-delete {
+      background: #FFE8E8;
+      color: var(--danger);
+    }
+
+    /* 复选框样式 */
+    .checkbox-cell {
+      padding-left: 20px;
+    }
+
+    .custom-checkbox {
+      width: 18px;
+      height: 18px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      display: inline-block;
+      position: relative;
+    }
+
+    .custom-checkbox.checked {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .custom-checkbox.checked::after {
+      content: '✓';
+      color: white;
+      font-size: 12px;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    /* 加载状态 */
+    .loading {
+      padding: 60px 0;
+      text-align: center;
+      color: var(--text-weak);
+      font-size: 14px;
+    }
+
+    .loading::after {
+      content: '';
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 2px solid #E5E6EB;
+      border-top-color: #165DFF;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-right: 10px;
+      vertical-align: middle;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* 空数据提示 */
+    .empty-data {
+      padding: 80px 0;
+      text-align: center;
+      color: var(--text-weak);
+      font-size: 16px;
+    }
+
+    .empty-data .empty-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+      color: #CED4DA;
+    }
+
+    /* 分页组件 */
+    .pagination-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      background: var(--bg-white);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+    }
+
+    .pagination {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .page-item {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      min-width: 36px;
+      text-align: center;
+    }
+
+    .page-item:hover:not(.disabled):not(.active) {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .page-item.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .page-item.disabled {
+      color: var(--text-weak);
+      cursor: not-allowed;
+      background: var(--bg-hover);
+    }
+
+    .page-jump {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+    }
+
+    .page-jump input {
+      width: 60px;
+      height: 36px;
+      padding: 0 8px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      outline: none;
+      text-align: center;
+    }
+
+    .page-size-select {
+      height: 36px;
+      padding: 0 8px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      outline: none;
+      min-width: 80px;
+    }
+
+    /* 弹窗样式 */
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      width: 400px;
+      max-width: 90%;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-body {
+      margin-bottom: 24px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+
+    .modal-btn {
+      padding: 8px 16px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: none;
+    }
+
+    .modal-btn.cancel {
+      background: var(--bg-hover);
+      color: var(--text-normal);
+    }
+
+    .modal-btn.cancel:hover {
+      background: #E5E6EB;
+    }
+
+    .modal-btn.confirm {
+      background: var(--primary);
+      color: white;
+    }
+
+    .modal-btn.confirm:hover {
+      background: #0F4BDB;
+    }
+
+    .modal-btn.confirm.success {
+      background: var(--success);
+    }
+
+    .modal-btn.confirm.success:hover {
+      background: #009A2A;
+    }
+
+    /* 响应式适配 */
+    @media (max-width: 1440px) {
+      .content {
+        padding: 20px;
+      }
+    }
+
+    @media (max-width: 1200px) {
+      .content {
+        padding: 16px;
+      }
+
+      .filter-area {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .operate-group {
+        align-self: flex-end;
+      }
+    }
+
+    @media (max-width: 1024px) {
+      .content {
+        padding: 12px;
+      }
+
+      th, td {
+        padding: 12px;
+        font-size: 13px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        width: 60px;
+        overflow: hidden;
+      }
+      .sidebar-header h1, .menu-item span {
+        display: none;
+      }
+      .filter-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .filter-group {
+        width: 100%;
+        flex-direction: column;
+      }
+      .filter-item {
+        width: 100%;
+        min-width: auto;
+      }
+      .filter-input {
+        width: 100%;
+      }
+      .operate-btn.search {
+        width: 100%;
+      }
+      .pagination-container {
+        flex-direction: column;
+        gap: 16px;
+        align-items: flex-start;
+      }
+      .pagination {
+        flex-wrap: wrap;
+      }
+      /* 移动端表格优化 */
+      td:nth-child(5), th:nth-child(5),
+      td:nth-child(6), th:nth-child(6) {
+        display: none;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .content {
+        padding: 10px;
+      }
+
+      .page-header {
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .page-title {
+        font-size: 18px;
+      }
+
+      th, td {
+        padding: 10px 6px;
+        font-size: 11px;
+      }
+
+      .operate-btn {
+        padding: 4px 8px;
+        font-size: 10px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .content {
+        padding: 8px;
+      }
+
+      .page-title {
+        font-size: 16px;
+      }
+
+      th, td {
+        padding: 8px 4px;
+        font-size: 10px;
+      }
+
+      .operate-btn {
+        padding: 3px 6px;
+        font-size: 9px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <!-- 侧边栏 (使用 Flask url_for) -->
+    <div class="sidebar">
+      <div class="sidebar-header">
+        <svg class="logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M12 6v6l4 2"></path>
+        </svg>
+        <h1>早餐系统管理</h1>
+      </div>
+      <div class="sidebar-menu">
+        <a class="menu-item" href="{{ url_for('admin.index') }}">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7"></rect>
+            <rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect>
+            <rect x="14" y="14" width="7" height="7"></rect>
+          </svg>
+          <span>后台首页</span>
+        </a>
+        <a class="menu-item" href="{{ url_for('admin.orders') }}">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+            <polyline points="10 9 9 9 8 9"></polyline>
+          </svg>
+          <span>订单管理</span>
+        </a>
+        <a class="menu-item" href="{{ url_for('admin.dishes') }}">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 1 1 1.73l-.43.25a2 2 0 0 1 2 0l-.15-.09a2 2 0 0 0 2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.1a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.09a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.15-.1a2 2 0 0 1-1-1.72v-.51a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.1a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+          <span>菜品管理</span>
+        </a>
+        <a class="menu-item" href="{{ url_for('admin.users') }}">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+          <span>用户管理</span>
+        </a>
+        <a class="menu-item" href="{{ url_for('admin.recharge') }}">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <span>充值管理</span>
+        </a>
+        <a class="menu-item active" href="{{ url_for('admin.logs') }}">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2z"></path>
+            <line x1="10" y1="6" x2="14" y2="6"></line>
+            <line x1="12" y1="22" x2="12" y2="6"></line>
+          </svg>
+          <span>操作日志</span>
+        </a>
+        <a class="menu-item" href="{{ url_for('admin.admins') }}">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="8.5" cy="7" r="4"></circle>
+            <line x1="20" y1="8" x2="20" y2="14"></line>
+            <line x1="23" y1="11" x2="17" y2="11"></line>
+          </svg>
+          <span>管理员管理</span>
+        </a>
+        <a class="menu-item" href="{{ url_for('admin.settings') }}">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.09a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.1a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.09a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.15-.1a2 2 0 0 1-1-1.72v-.51a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.1a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+          <span>系统设置</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="main">
+      <!-- 顶部栏 -->
+      <div class="header">
+        <div class="header-title">
+          <h2>操作日志</h2>
+        </div>
+        <div class="header-user">
+          <span class="time" id="serverTime">服务器时间：</span>
+          <span class="admin">{{ session.get('realname', session.get('user')) }}</span>
+          <span class="logout" id="logoutBtn">退出登录</span>
+        </div>
+      </div>
+
+      <!-- 内容区域 -->
+      <div class="content">
+        <div class="page-title">
+          <h2>操作日志</h2>
+          <p>查看系统所有操作记录，支持筛选和导出</p>
+        </div>
+
+        <!-- 筛选区域 -->
+        <div class="filter-area">
+          <div class="filter-row">
+            <div class="filter-group">
+              <div class="filter-item">
+                <label>操作人</label>
+                <input type="text" class="filter-input" id="operatorInput" placeholder="请输入操作人">
+              </div>
+              <div class="filter-item">
+                <label>操作类型</label>
+                <select class="filter-input" id="operateTypeSelect">
+                  <option value="">全部类型</option>
+                  <option value="login">登录</option>
+                  <option value="recharge">充值</option>
+                  <option value="update">修改</option>
+                  <option value="delete">删除</option>
+                </select>
+              </div>
+              <div class="filter-item">
+                <label>开始日期</label>
+                <input type="date" class="filter-input" id="startDateInput">
+              </div>
+              <div class="filter-item">
+                <label>结束日期</label>
+                <input type="date" class="filter-input" id="endDateInput">
+              </div>
+              <div class="filter-item">
+                <label>目标对象</label>
+                <input type="text" class="filter-input" id="targetInput" placeholder="用户名/订单号">
+              </div>
+            </div>
+            <button class="operate-btn search" id="searchBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              搜索
+            </button>
+          </div>
+          <div class="operate-group">
+            <button class="operate-btn export" id="exportBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              导出所选
+            </button>
+            <button class="operate-btn clear" id="clearFilterBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+              清除筛选
+            </button>
+            <button class="operate-btn delete" id="deleteLogBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+              </svg>
+              清空所有
+            </button>
+          </div>
+        </div>
+
+        <!-- 表格 -->
+        <div class="table-card">
+          <table>
+            <thead>
+              <tr>
+                <th class="checkbox-cell">
+                  <div class="custom-checkbox" id="checkAll"></div>
+                </th>
+                <th>日志ID</th>
+                <th>操作人</th>
+                <th>操作类型</th>
+                <th>操作内容</th>
+                <th>目标对象</th>
+                <th>操作时间</th>
+                <th>IP地址</th>
+              </tr>
+            </thead>
+            <tbody id="logTableBody">
+              <!-- 初始加载状态 -->
+              <tr>
+                <td colspan="8" class="loading">加载日志数据中...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 分页组件 -->
+        <div class="pagination-container">
+          <div class="pagination" id="pagination"></div>
+          <div class="page-control">
+            <div class="page-jump">
+              <span>每页显示</span>
+              <select class="page-size-select" id="pageSizeSelect">
+                <option value="10">10条</option>
+                <option value="20">20条</option>
+                <option value="50">50条</option>
+                <option value="100">100条</option>
+              </select>
+              <span>到</span>
+              <input type="number" id="pageJumpInput" min="1" value="1">
+              <button class="operate-btn export" id="pageJumpBtn">跳转</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 确认弹窗 -->
+  <div class="modal" id="confirmModal" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-title" id="confirmModalTitle">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+          <line x1="12" y1="9" x2="12" y2="13"></line>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+        操作确认
+      </div>
+      <div class="modal-body" id="confirmModalContent">
+        确定要执行此操作吗？
+      </div>
+      <div class="modal-actions">
+        <button class="modal-btn cancel" id="cancelConfirm">取消</button>
+        <button class="modal-btn confirm" id="submitConfirm">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===================== 核心配置 =====================
+    const API = {
+      logList: '{{ url_for("admin.api_log_list") }}',
+      logExport: '{{ url_for("admin.api_log_export") }}',
+      logDelete: '{{ url_for("admin.api_log_delete") }}'
+    };
+
+    // 全局分页参数
+    let pageParams = {
+      pageNum: 1,
+      pageSize: 10,
+      operator: '',
+      operateType: '',
+      startDate: '',
+      endDate: '',
+      target: ''
+    };
+
+    // 选中的日志ID列表
+    let selectedLogIds = [];
+
+    // ===================== 工具函数 =====================
+    let currentConfirmCallback = null;
+    
+    function showConfirmModal(title, content, confirmCallback) {
+      currentConfirmCallback = confirmCallback;
+      document.getElementById('confirmModalTitle').innerHTML = `
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+          <line x1="12" y1="9" x2="12" y2="13"></line>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+        ${title}
+      `;
+      document.getElementById('confirmModalContent').textContent = content;
+      document.getElementById('confirmModal').style.display = 'flex';
+      document.getElementById('submitConfirm').focus();
+      
+      const submitBtn = document.getElementById('submitConfirm');
+      submitBtn.onclick = function() {
+        confirmCallback && confirmCallback();
+        document.getElementById('confirmModal').style.display = 'none';
+        currentConfirmCallback = null;
+      };
+      
+      document.getElementById('cancelConfirm').onclick = function() {
+        document.getElementById('confirmModal').style.display = 'none';
+        currentConfirmCallback = null;
+      };
+    }
+    
+    // 回车键确认弹窗
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' && document.getElementById('confirmModal').style.display === 'flex') {
+        if (currentConfirmCallback) {
+          currentConfirmCallback();
+        }
+        document.getElementById('confirmModal').style.display = 'none';
+        currentConfirmCallback = null;
+      }
+      if (e.key === 'Escape' && document.getElementById('confirmModal').style.display === 'flex') {
+        document.getElementById('confirmModal').style.display = 'none';
+        currentConfirmCallback = null;
+      }
+    });
+
+    function updateSelectedStatus() {
+      const checkAll = document.getElementById('checkAll');
+      const allCheckboxes = document.querySelectorAll('.log-checkbox');
+      const checkedCount = document.querySelectorAll('.log-checkbox.checked').length;
+      
+      if (allCheckboxes.length === 0) {
+        checkAll.classList.remove('checked');
+      } else if (checkedCount === allCheckboxes.length) {
+        checkAll.classList.add('checked');
+      } else {
+        checkAll.classList.remove('checked');
+      }
+      
+      selectedLogIds = [];
+      document.querySelectorAll('.log-checkbox.checked').forEach(checkbox => {
+        selectedLogIds.push(checkbox.getAttribute('data-log-id'));
+      });
+    }
+
+    function getOperateTypeTag(type) {
+      switch(type) {
+        case 'login':
+          return '<span class="operate-tag tag-login">登录</span>';
+        case 'recharge':
+          return '<span class="operate-tag tag-recharge">充值</span>';
+        case 'update':
+          return '<span class="operate-tag tag-update">修改</span>';
+        case 'delete':
+          return '<span class="operate-tag tag-delete">删除</span>';
+        default:
+          return '<span class="operate-tag">未知</span>';
+      }
+    }
+
+    // ===================== 基础功能 =====================
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      showConfirmModal('退出确认', '确定要退出登录吗？', () => {
+        window.location.href = '{{ url_for("auth.logout") }}';
+      });
+    });
+
+    function updateTime() {
+      document.getElementById('serverTime').innerText = `服务器时间：${new Date().toLocaleString()}`;
+    }
+    updateTime();
+    setInterval(updateTime, 1000);
+
+    // ===================== 接口请求工具 =====================
+    async function request(url, options = {}) {
+      try {
+        const headers = {
+          'Content-Type': 'application/json',
+          ...options.headers
+        };
+        const response = await fetch(url, {
+          method: options.method || 'GET',
+          headers,
+          body: options.body ? JSON.stringify(options.body) : undefined
+        });
+        if (response.status === 401) {
+          window.location.href = '{{ url_for("auth.login") }}';
+          return null;
+        }
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.msg || '接口请求失败');
+        }
+        return data;
+      } catch (error) {
+        console.error('请求失败:', error);
+        alert(`操作失败：${error.message}`);
+        return null;
+      }
+    }
+
+    // ===================== 加载日志列表 =====================
+    async function loadLogList() {
+      const tableBody = document.getElementById('logTableBody');
+      
+      const params = new URLSearchParams({
+        page: pageParams.pageNum,
+        per_page: pageParams.pageSize,
+        operator: pageParams.operator,
+        operate_type: pageParams.operateType,
+        start_date: pageParams.startDate,
+        end_date: pageParams.endDate,
+        target: pageParams.target
+      });
+
+      tableBody.innerHTML = '<tr><td colspan="8" class="loading">加载日志数据中...</td></tr>';
+      
+      const data = await request(`${API.logList}?${params.toString()}`);
+      
+      if (!data || !data.data) {
+        tableBody.innerHTML = '<tr><td colspan="8" class="empty-data"><div class="empty-icon">📄</div><div>暂无日志数据</div></td></tr>';
+        return;
+      }
+
+      const { list, total, pages } = data.data;
+
+      if (list && list.length > 0) {
+        tableBody.innerHTML = '';
+        list.forEach(log => {
+          const tr = document.createElement('tr');
+          
+          tr.innerHTML = `
+            <td class="checkbox-cell">
+              <div class="custom-checkbox log-checkbox" data-log-id="${log.id}"></div>
+            </td>
+            <td>${log.id}</td>
+            <td style="font-weight: 500;">${log.operator}</td>
+            <td>${getOperateTypeTag(log.operate_type)}</td>
+            <td>${log.content}</td>
+            <td>${log.target || '-'}</td>
+            <td>${log.operate_time}</td>
+            <td>${log.ip || '-'}</td>
+          `;
+          tableBody.appendChild(tr);
+        });
+        
+        bindEvents();
+        updateSelectedStatus();
+      } else {
+        tableBody.innerHTML = '<tr><td colspan="8" class="empty-data"><div class="empty-icon">📄</div><div>暂无日志数据</div></td></tr>';
+      }
+
+      updatePagination(total, pages);
+    }
+
+    // ===================== 事件绑定 =====================
+    function bindEvents() {
+      document.getElementById('checkAll').onclick = function() {
+        const isChecked = this.classList.contains('checked');
+        document.querySelectorAll('.log-checkbox').forEach(checkbox => {
+          if (isChecked) {
+            checkbox.classList.remove('checked');
+          } else {
+            checkbox.classList.add('checked');
+          }
+        });
+        updateSelectedStatus();
+      };
+
+      document.querySelectorAll('.log-checkbox').forEach(checkbox => {
+        checkbox.addEventListener('click', function(e) {
+          e.stopPropagation();
+          this.classList.toggle('checked');
+          updateSelectedStatus();
+        });
+      });
+    }
+
+    // ===================== 分页功能 =====================
+    function updatePagination(total, pages) {
+      const pagination = document.getElementById('pagination');
+      pagination.innerHTML = '';
+      
+      const prevBtn = document.createElement('div');
+      prevBtn.className = `page-item ${pageParams.pageNum <= 1 ? 'disabled' : ''}`;
+      prevBtn.textContent = '上一页';
+      prevBtn.addEventListener('click', () => {
+        if (pageParams.pageNum > 1) {
+          pageParams.pageNum--;
+          loadLogList();
+        }
+      });
+      pagination.appendChild(prevBtn);
+      
+      let startPage = Math.max(1, pageParams.pageNum - 2);
+      let endPage = Math.min(pages, startPage + 4);
+      if (endPage - startPage < 4 && startPage > 1) {
+        startPage = Math.max(1, endPage - 4);
+      }
+      
+      for (let i = startPage; i <= endPage; i++) {
+        const pageBtn = document.createElement('div');
+        pageBtn.className = `page-item ${i === pageParams.pageNum ? 'active' : ''}`;
+        pageBtn.textContent = i;
+        pageBtn.addEventListener('click', () => {
+          pageParams.pageNum = i;
+          loadLogList();
+        });
+        pagination.appendChild(pageBtn);
+      }
+      
+      const nextBtn = document.createElement('div');
+      nextBtn.className = `page-item ${pageParams.pageNum >= pages ? 'disabled' : ''}`;
+      nextBtn.textContent = '下一页';
+      nextBtn.addEventListener('click', () => {
+        if (pageParams.pageNum < pages) {
+          pageParams.pageNum++;
+          loadLogList();
+        }
+      });
+      pagination.appendChild(nextBtn);
+      
+      document.getElementById('pageJumpBtn').onclick = function() {
+        const jumpPage = parseInt(document.getElementById('pageJumpInput').value);
+        if (jumpPage >= 1 && jumpPage <= pages) {
+          pageParams.pageNum = jumpPage;
+          loadLogList();
+        } else {
+          alert(`请输入1-${pages}之间的页码`);
+        }
+      };
+      
+      document.getElementById('pageSizeSelect').value = pageParams.pageSize;
+      document.getElementById('pageSizeSelect').onchange = function() {
+        pageParams.pageSize = parseInt(this.value);
+        pageParams.pageNum = 1;
+        loadLogList();
+      };
+    }
+
+    // ===================== 筛选功能 =====================
+    // 搜索按钮点击事件
+    document.getElementById('searchBtn').addEventListener('click', () => {
+      pageParams.operator = document.getElementById('operatorInput').value.trim();
+      pageParams.operateType = document.getElementById('operateTypeSelect').value;
+      pageParams.startDate = document.getElementById('startDateInput').value;
+      pageParams.endDate = document.getElementById('endDateInput').value;
+      pageParams.target = document.getElementById('targetInput').value.trim();
+      pageParams.pageNum = 1;
+      loadLogList();
+    });
+
+    document.getElementById('clearFilterBtn').addEventListener('click', () => {
+      document.getElementById('operatorInput').value = '';
+      document.getElementById('operateTypeSelect').value = '';
+      document.getElementById('startDateInput').value = '';
+      document.getElementById('endDateInput').value = '';
+      document.getElementById('targetInput').value = '';
+      
+      pageParams.operator = '';
+      pageParams.operateType = '';
+      pageParams.startDate = '';
+      pageParams.endDate = '';
+      pageParams.target = '';
+      pageParams.pageNum = 1;
+      
+      loadLogList();
+    });
+
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      if (selectedLogIds.length === 0) {
+        showConfirmModal('导出确认', '未选择任何日志，是否导出全部日志？', () => {
+          alert('开始导出全部日志（需要后端实现导出接口）');
+        });
+      } else {
+        showConfirmModal('导出确认', `确定导出选中的 ${selectedLogIds.length} 条日志吗？`, () => {
+          alert(`开始导出 ${selectedLogIds.length} 条日志（需要后端实现导出接口）`);
+        });
+      }
+    });
+
+    document.getElementById('deleteLogBtn').addEventListener('click', () => {
+      showConfirmModal('清空确认', '确定要清空所有操作日志吗？此操作不可恢复！', () => {
+        alert('清空所有日志（需要后端实现删除接口）');
+        loadLogList(); // 演示刷新
+      });
+    });
+
+    // ===================== 页面初始化 =====================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadLogList();
+    });
+  </script>
+</body>
+</html>

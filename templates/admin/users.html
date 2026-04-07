@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>用户管理 - 早餐系统管理</title>
+  <style>
+    :root {
+      --primary: #165DFF;
+      --primary-light: #E8F3FF;
+      --success: #00B42A;
+      --success-light: #E8FFEA;
+      --warning: #FF7D00;
+      --danger: #F53F3F;
+      --text-main: #1D2129;
+      --text-normal: #4E5969;
+      --text-weak: #86909C;
+      --border: #E5E6EB;
+      --bg-white: #FFFFFF;
+      --bg-page: #F7F8FA;
+      --bg-hover: #F2F3F5;
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --shadow: 0 2px 12px rgba(0,0,0,0.06);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg-page);
+    }
+
+    /* 布局 */
+    .layout {
+      display: flex;
+      height: 100%;
+    }
+
+    /* 侧边栏 */
+    .sidebar {
+      width: 220px;
+      background: var(--bg-white);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      transition: width 0.3s ease;
+      position: relative;
+      z-index: 100;
+    }
+    
+    /* 移动端侧边栏切换按钮 */
+    .sidebar-toggle {
+      display: none;
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      width: 40px;
+      height: 40px;
+      background: var(--bg-white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      z-index: 101;
+      justify-content: center;
+      align-items: center;
+    }
+    
+    .sidebar-toggle svg {
+      width: 20px;
+      height: 20px;
+      color: var(--text-main);
+    }
+    
+    .sidebar-open .sidebar {
+      width: 220px;
+    }
+    
+    .sidebar-open .sidebar-header h1,
+    .sidebar-open .menu-item span {
+      display: block;
+    }
+
+    .sidebar-header {
+      padding: 24px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sidebar-header .logo {
+      width: 24px;
+      height: 24px;
+      color: var(--primary);
+    }
+
+    .sidebar-header h1 {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .sidebar-menu {
+      flex: 1;
+      padding: 12px 0;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 20px;
+      color: var(--text-normal);
+      text-decoration: none;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .menu-item:hover {
+      background: var(--bg-hover);
+    }
+
+    .menu-item.active {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 500;
+    }
+
+    .menu-item .icon {
+      width: 18px;
+      height: 18px;
+    }
+
+    /* 主内容区 */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    /* 顶部栏 */
+    .header {
+      height: 64px;
+      background: var(--bg-white);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .header-title h2 {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .header-user {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .header-user .time {
+      font-size: 14px;
+      color: var(--text-weak);
+    }
+
+    .header-user .admin {
+      font-size: 14px;
+      color: var(--text-main);
+      font-weight: 500;
+    }
+
+    .header-user .logout {
+      color: var(--danger);
+      font-size: 14px;
+      cursor: pointer;
+      transition: color 0.2s ease;
+    }
+
+    .header-user .logout:hover {
+      color: #D03020;
+    }
+
+    /* 内容区域 */
+    .content {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* 顶部功能区 */
+    .top-function-area {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      background: var(--bg-white);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+    }
+
+    .search-filter-group {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      height: 40px;
+      padding: 0 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      outline: none;
+      width: 280px;
+      transition: all 0.2s ease;
+    }
+
+    .search-box:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(22,93,255,0.1);
+    }
+
+    .filter-select {
+      height: 40px;
+      padding: 0 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      outline: none;
+      background: var(--bg-white);
+      min-width: 120px;
+    }
+
+    .stats-info {
+      font-size: 14px;
+      color: var(--text-normal);
+    }
+
+    .stats-info span {
+      color: var(--primary);
+      font-weight: 500;
+    }
+
+    /* 批量操作区 */
+    .batch-operation {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .batch-btn {
+      height: 40px;
+      padding: 0 16px;
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-hover);
+      color: var(--text-normal);
+    }
+
+    .batch-btn:hover {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    /* 表格卡片 */
+    .table-card {
+      background: var(--bg-white);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th {
+      padding: 16px;
+      text-align: left;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-main);
+      background: var(--bg-page);
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 16px;
+      text-align: left;
+      font-size: 14px;
+      color: var(--text-normal);
+      border-bottom: 1px solid var(--border);
+    }
+
+    tr {
+      transition: background 0.2s ease;
+    }
+
+    tr:hover {
+      background: var(--bg-hover);
+    }
+
+    /* 复选框样式 */
+    .checkbox-cell {
+      padding-left: 20px;
+    }
+
+    .custom-checkbox {
+      width: 18px;
+      height: 18px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      display: inline-block;
+      position: relative;
+    }
+
+    .custom-checkbox.checked {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .custom-checkbox.checked::after {
+      content: '✓';
+      color: white;
+      font-size: 12px;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    /* 状态标签 */
+    .status-tag {
+      padding: 4px 12px;
+      border-radius: 16px;
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-block;
+    }
+
+    .status-normal {
+      background: var(--success-light);
+      color: var(--success);
+    }
+
+    .status-disabled {
+      background: #F2F3F5;
+      color: var(--text-weak);
+    }
+
+    /* 用户名链接 */
+    .user-name-link {
+      color: var(--primary);
+      cursor: pointer;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .user-name-link:hover {
+      text-decoration: underline;
+    }
+
+    /* 操作按钮 */
+    .operate-cell {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .operate-btn {
+      padding: 8px 16px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+      white-space: nowrap;
+    }
+
+    .operate-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.12);
+    }
+
+    .operate-btn:active {
+      transform: translateY(0);
+    }
+
+    .operate-btn.recharge {
+      background: var(--success);
+      color: white;
+    }
+
+    .operate-btn.recharge:hover {
+      background: #009A2A;
+    }
+
+    .operate-btn.status {
+      background: var(--text-weak);
+      color: white;
+    }
+
+    .operate-btn.status:hover {
+      background: #6E7681;
+    }
+
+    .operate-btn.reset {
+      background: var(--primary);
+      color: white;
+    }
+
+    .operate-btn.reset:hover {
+      background: #0F4BDB;
+    }
+
+    .operate-btn svg {
+      flex-shrink: 0;
+    }
+
+    /* 加载状态 */
+    .loading {
+      padding: 60px 0;
+      text-align: center;
+      color: var(--text-weak);
+      font-size: 14px;
+    }
+
+    .loading::after {
+      content: '';
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 2px solid #E5E6EB;
+      border-top-color: #165DFF;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-right: 10px;
+      vertical-align: middle;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* 空数据提示 */
+    .empty-data {
+      padding: 80px 0;
+      text-align: center;
+      color: var(--text-weak);
+      font-size: 16px;
+    }
+
+    .empty-data .empty-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+      color: #CED4DA;
+    }
+
+    /* 分页组件 */
+    .pagination-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      background: var(--bg-white);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+    }
+
+    .pagination {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .page-item {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      min-width: 36px;
+      text-align: center;
+    }
+
+    .page-item:hover:not(.disabled):not(.active) {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .page-item.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .page-item.disabled {
+      color: var(--text-weak);
+      cursor: not-allowed;
+      background: var(--bg-hover);
+    }
+
+    .page-jump {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+    }
+
+    .page-jump input {
+      width: 60px;
+      height: 36px;
+      padding: 0 8px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      outline: none;
+      text-align: center;
+    }
+
+    .page-size-select {
+      height: 36px;
+      padding: 0 8px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      outline: none;
+      min-width: 80px;
+    }
+
+    /* 弹窗样式 */
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      width: 400px;
+      max-width: 90%;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-body {
+      margin-bottom: 24px;
+    }
+
+    .modal-input {
+      width: 100%;
+      height: 40px;
+      padding: 0 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 16px;
+      outline: none;
+      font-size: 14px;
+    }
+
+    .modal-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(22,93,255,0.1);
+    }
+
+    .modal-tip {
+      font-size: 12px;
+      color: var(--text-weak);
+      margin-top: -8px;
+      margin-bottom: 16px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+
+    .modal-btn {
+      padding: 8px 16px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: none;
+    }
+
+    .modal-btn.cancel {
+      background: var(--bg-hover);
+      color: var(--text-normal);
+    }
+
+    .modal-btn.cancel:hover {
+      background: #E5E6EB;
+    }
+
+    .modal-btn.confirm {
+      background: var(--primary);
+      color: white;
+    }
+
+    .modal-btn.confirm:hover {
+      background: #0F4BDB;
+    }
+
+    .modal-btn.confirm.success {
+      background: var(--success);
+    }
+
+    .modal-btn.confirm.success:hover {
+      background: #009A2A;
+    }
+
+    /* 响应式适配 */
+    @media (max-width: 1440px) {
+      .content {
+        padding: 20px;
+      }
+      .top-function-area {
+        padding: 16px;
+      }
+      .table-card {
+        border-radius: var(--radius-md);
+      }
+    }
+
+    @media (max-width: 1200px) {
+      .content {
+        padding: 16px;
+      }
+      .top-function-area {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+        padding: 16px;
+      }
+      .stats-info {
+        align-self: flex-end;
+      }
+      .search-filter-group {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .search-box {
+        width: 240px;
+      }
+      th, td {
+        padding: 14px;
+        font-size: 13px;
+      }
+    }
+
+    @media (max-width: 1024px) {
+      .content {
+        padding: 12px;
+      }
+      .top-function-area {
+        padding: 12px;
+        gap: 12px;
+      }
+      .search-filter-group {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+      }
+      .search-box {
+        width: 100%;
+      }
+      .batch-operation {
+        justify-content: center;
+      }
+      th, td {
+        padding: 12px;
+        font-size: 12px;
+      }
+      .pagination-container {
+        flex-direction: column;
+        gap: 12px;
+        align-items: stretch;
+      }
+      .pagination {
+        justify-content: center;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar-toggle {
+        display: flex;
+      }
+      .sidebar {
+        position: fixed;
+        left: -220px;
+        top: 0;
+        height: 100vh;
+        width: 220px;
+        z-index: 100;
+        box-shadow: 2px 0 8px rgba(0,0,0,0.1);
+      }
+      .sidebar.sidebar-open {
+        left: 0;
+      }
+      .sidebar-header h1, .menu-item span {
+        display: block;
+      }
+      .main {
+        margin-left: 0;
+      }
+      .header {
+        padding: 0 16px;
+        flex-wrap: wrap;
+        height: auto;
+        min-height: 64px;
+        padding-top: 12px;
+        padding-bottom: 12px;
+      }
+      .header-title h2 {
+        font-size: 18px;
+      }
+      .header-user {
+        gap: 8px;
+        font-size: 12px;
+      }
+      .content {
+        padding: 16px;
+      }
+      .top-function-area {
+        padding: 16px;
+      }
+      /* 移动端表格优化 */
+      .table-card {
+        overflow-x: auto;
+      }
+      table {
+        min-width: 800px;
+      }
+      th, td {
+        padding: 10px;
+        font-size: 12px;
+      }
+      .operate-cell {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+      }
+      .operate-btn {
+        padding: 6px 10px;
+        font-size: 11px;
+        width: 100%;
+        justify-content: center;
+      }
+      .pagination-container {
+        padding: 12px 16px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .content {
+        padding: 10px;
+      }
+      .top-function-area {
+        padding: 12px;
+        gap: 10px;
+      }
+      .search-box {
+        height: 36px;
+        font-size: 13px;
+      }
+      .filter-select {
+        height: 36px;
+        font-size: 13px;
+      }
+      .batch-btn {
+        height: 36px;
+        padding: 0 12px;
+        font-size: 12px;
+      }
+      .batch-operation {
+        gap: 8px;
+      }
+      table {
+        min-width: 600px;
+      }
+      th, td {
+        padding: 8px 6px;
+        font-size: 11px;
+      }
+      .operate-cell {
+        flex-direction: column;
+        gap: 4px;
+        min-width: 70px;
+      }
+      .operate-btn {
+        padding: 4px 8px;
+        font-size: 10px;
+        width: 100%;
+        justify-content: center;
+      }
+      .operate-btn svg {
+        width: 12px;
+        height: 12px;
+      }
+      .status-tag {
+        padding: 3px 6px;
+        font-size: 10px;
+      }
+      .pagination-container {
+        padding: 10px;
+      }
+      .page-item {
+        padding: 6px 10px;
+        font-size: 12px;
+        min-width: 32px;
+      }
+      .page-jump input {
+        width: 50px;
+        height: 32px;
+      }
+      .page-size-select {
+        height: 32px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .content {
+        padding: 8px;
+      }
+      .top-function-area {
+        padding: 10px;
+        gap: 8px;
+      }
+      .header-title h2 {
+        font-size: 16px;
+      }
+      .header-user {
+        font-size: 11px;
+        gap: 6px;
+      }
+      .search-box {
+        height: 32px;
+        font-size: 12px;
+        padding: 0 12px;
+      }
+      .filter-select {
+        height: 32px;
+        font-size: 12px;
+      }
+      .batch-btn {
+        height: 32px;
+        padding: 0 10px;
+        font-size: 11px;
+      }
+      table {
+        min-width: 500px;
+      }
+      th, td {
+        padding: 6px 4px;
+        font-size: 10px;
+      }
+      .operate-cell {
+        min-width: 60px;
+      }
+      .operate-btn {
+        padding: 3px 6px;
+        font-size: 9px;
+        gap: 3px;
+      }
+      .operate-btn svg {
+        width: 10px;
+        height: 10px;
+      }
+      .status-tag {
+        padding: 2px 4px;
+        font-size: 9px;
+      }
+      .pagination-container {
+        padding: 8px;
+      }
+      .page-item {
+        padding: 4px 8px;
+        font-size: 11px;
+        min-width: 28px;
+      }
+      .page-jump {
+        font-size: 12px;
+        gap: 6px;
+      }
+      .page-jump input {
+        width: 40px;
+        height: 28px;
+        font-size: 11px;
+      }
+      .page-size-select {
+        height: 28px;
+        font-size: 11px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 移动端侧边栏切换按钮 -->
+  <div class="sidebar-toggle" id="sidebarToggle">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </div>
+  
+  <div class="layout">
+    <!-- 侧边栏 (使用 Flask url_for) -->
+    <div class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <svg class="logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M12 6v6l4 2"></path>
+        </svg>
+        <h1>早餐系统管理</h1>
+      </div>
+      <div class="sidebar-menu">
+        <a class="menu-item" href="{{ url_for('admin.index') }}">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7"></rect>
+            <rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect>
+            <rect x="14" y="14" width="7" height="7"></rect>
+          </svg>
+          <span>后台首页</span>
+        </a>
+        <a class="menu-item" href="{{ url_for('admin.orders') }}">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+            <polyline points="10 9 9 9 8 9"></polyline>
+          </svg>
+          <span>订单管理</span>
+        </a>
+        <a class="menu-item" href="{{ url_for('admin.dishes') }}">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 1 1 1.73l-.43.25a2 2 0 0 1 2 0l-.15-.09a2 2 0 0 0 2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.1a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.09a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.15-.1a2 2 0 0 1-1-1.72v-.51a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.1a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+          <span>菜品管理</span>
+        </a>
+        <a class="menu-item active" href="{{ url_for('admin.users') }}">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+          <span>用户管理</span>
+        </a>
+        <a class="menu-item" href="{{ url_for('admin.recharge') }}">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <span>充值管理</span>
+        </a>
+        <a class="menu-item" href="{{ url_for('admin.logs') }}">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2z"></path>
+            <line x1="10" y1="6" x2="14" y2="6"></line>
+            <line x1="12" y1="22" x2="12" y2="6"></line>
+          </svg>
+          <span>操作日志</span>
+        </a>
+        <a class="menu-item" href="{{ url_for('admin.admins') }}">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="8.5" cy="7" r="4"></circle>
+            <line x1="20" y1="8" x2="20" y2="14"></line>
+            <line x1="23" y1="11" x2="17" y2="11"></line>
+          </svg>
+          <span>管理员管理</span>
+        </a>
+        <a class="menu-item" href="{{ url_for('admin.settings') }}">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.09a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.1a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.09a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.15-.1a2 2 0 0 1-1-1.72v-.51a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.1a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+          <span>系统设置</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="main">
+      <!-- 顶部栏 -->
+      <div class="header">
+        <div class="header-title">
+          <h2>用户管理</h2>
+        </div>
+        <div class="header-user">
+          <span class="time" id="serverTime">服务器时间：</span>
+          <span class="admin">{{ session.get('realname', session.get('user')) }}</span>
+          <span class="logout" id="logoutBtn">退出登录</span>
+        </div>
+      </div>
+
+      <!-- 内容区域 -->
+      <div class="content">
+        <!-- 顶部功能区 -->
+        <div class="top-function-area">
+          <div class="search-filter-group">
+            <input type="text" class="search-box" id="userSearch" placeholder="请输入用户名/手机号搜索">
+            <select class="filter-select" id="userStatusFilter">
+              <option value="">全部状态</option>
+              <option value="enabled">正常</option>
+              <option value="disabled">禁用</option>
+            </select>
+            <div class="batch-operation">
+              <button class="batch-btn" id="batchDisableBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M10.79 20.71a2.12 2.12 0 0 1-3.01 0l-8.49-8.48a2.12 2.12 0 0 1 0-3.01l8.48-8.49a2.12 2.12 0 0 1 3.01 0l8.49 8.48a2.12 2.12 0 0 1 0 3.01l-8.48 8.49zM14.82 14.83a2 2 0 1 1-2.83-2.83 2 2 0 0 1 2.83 2.83z"></path>
+                </svg>
+                批量禁用
+              </button>
+              <button class="batch-btn" id="batchEnableBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M10.79 20.71a2.12 2.12 0 0 1-3.01 0l-8.49-8.48a2.12 2.12 0 0 1 0-3.01l8.48-8.49a2.12 2.12 0 0 1 3.01 0l8.49 8.48a2.12 2.12 0 0 1 0 3.01l-8.48 8.49zM14.82 14.83a2 2 0 1 1-2.83-2.83 2 2 0 0 1 2.83 2.83z"></path>
+                </svg>
+                批量启用
+              </button>
+              <button class="batch-btn" id="batchResetPwdBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M2 20h.01"></path>
+                  <path d="M7 20v-4"></path>
+                  <path d="M12 20v-8"></path>
+                  <path d="M17 20V8"></path>
+                  <path d="M22 4v16h-6"></path>
+                  <path d="M16 4h6v6"></path>
+                  <path d="M2 20h16"></path>
+                </svg>
+                批量重置密码
+              </button>
+            </div>
+          </div>
+          <div class="stats-info" id="userStats">
+            总计：<span>0</span> 个用户，正常：<span>0</span> 个，禁用：<span>0</span> 个
+          </div>
+        </div>
+
+        <!-- 表格 -->
+        <div class="table-card">
+          <table>
+            <thead>
+              <tr>
+                <th class="checkbox-cell">
+                  <div class="custom-checkbox" id="checkAll"></div>
+                </th>
+                <th>用户名</th>
+                <th>真实姓名</th>
+                <th>手机号码</th>
+                <th>账户余额</th>
+                <th>账号状态</th>
+                <th>注册时间</th>
+                <th>最后登录时间</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="userTableBody">
+              <!-- 初始加载状态 -->
+              <tr>
+                <td colspan="9" class="loading">加载用户数据中...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 分页组件 -->
+        <div class="pagination-container">
+          <div class="pagination" id="pagination"></div>
+          <div class="page-control">
+            <div class="page-jump">
+              <span>每页显示</span>
+              <select class="page-size-select" id="pageSizeSelect">
+                <option value="10">10条</option>
+                <option value="20">20条</option>
+                <option value="50">50条</option>
+                <option value="100">100条</option>
+              </select>
+              <span>到</span>
+              <input type="number" id="pageJumpInput" min="1" value="1">
+              <button class="modal-btn confirm" id="pageJumpBtn">跳转</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 充值弹窗 -->
+  <div class="modal" id="rechargeModal" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-title">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2v20M2 12h20"></path>
+        </svg>
+        用户快捷充值
+      </div>
+      <div class="modal-body">
+        <input type="number" class="modal-input" id="rechargeAmount" placeholder="请输入充值金额" min="0.01" step="0.01">
+        <div class="modal-tip">充值金额最小为0.01元，支持两位小数</div>
+      </div>
+      <div class="modal-actions">
+        <button class="modal-btn cancel" id="cancelRecharge">取消</button>
+        <button class="modal-btn confirm success" id="confirmRecharge">确认充值</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 二次确认弹窗 -->
+  <div class="modal" id="confirmModal" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-title" id="confirmModalTitle">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+          <line x1="12" y1="9" x2="12" y2="13"></line>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+        操作确认
+      </div>
+      <div class="modal-body" id="confirmModalContent">
+        确定要执行此操作吗？
+      </div>
+      <div class="modal-actions">
+        <button class="modal-btn cancel" id="cancelConfirm">取消</button>
+        <button class="modal-btn confirm" id="submitConfirm">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===================== 核心配置 =====================
+    const API = {
+      userList: '{{ url_for("admin.api_user_list") }}',
+      userRecharge: '{{ url_for("admin.api_user_recharge") }}',
+      userUpdateStatus: '{{ url_for("admin.api_user_update_status") }}',
+      userResetPwd: '{{ url_for("admin.api_user_reset_pwd") }}',
+      userExport: '{{ url_for("admin.export_recharges") }}' // 或单独实现导出接口
+    };
+
+    // 全局分页参数
+    let pageParams = {
+      pageNum: 1,
+      pageSize: 10,
+      keyword: '',
+      status: ''
+    };
+
+    // 选中的用户名列表（使用用户名作为唯一标识）
+    let selectedUsernames = [];
+
+    // ===================== 工具函数 =====================
+    // 显示确认弹窗
+    function showConfirmModal(title, content, confirmCallback) {
+      document.getElementById('confirmModalTitle').innerHTML = `
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+          <line x1="12" y1="9" x2="12" y2="13"></line>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+        ${title}
+      `;
+      document.getElementById('confirmModalContent').textContent = content;
+      document.getElementById('confirmModal').style.display = 'flex';
+      
+      const submitBtn = document.getElementById('submitConfirm');
+      submitBtn.onclick = function() {
+        confirmCallback && confirmCallback();
+        document.getElementById('confirmModal').style.display = 'none';
+      };
+      
+      document.getElementById('cancelConfirm').onclick = function() {
+        document.getElementById('confirmModal').style.display = 'none';
+      };
+    }
+
+    // 更新选中状态
+    function updateSelectedStatus() {
+      const checkAll = document.getElementById('checkAll');
+      const allCheckboxes = document.querySelectorAll('.user-checkbox');
+      const checkedCount = document.querySelectorAll('.user-checkbox.checked').length;
+      
+      if (allCheckboxes.length === 0) {
+        checkAll.classList.remove('checked');
+      } else if (checkedCount === allCheckboxes.length) {
+        checkAll.classList.add('checked');
+      } else {
+        checkAll.classList.remove('checked');
+      }
+      
+      selectedUsernames = [];
+      document.querySelectorAll('.user-checkbox.checked').forEach(checkbox => {
+        selectedUsernames.push(checkbox.getAttribute('data-username'));
+      });
+    }
+
+    // ===================== 基础功能 =====================
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      showConfirmModal('退出确认', '确定要退出登录吗？', () => {
+        window.location.href = '{{ url_for("auth.logout") }}';
+      });
+    });
+
+    function updateTime() {
+      document.getElementById('serverTime').innerText = `服务器时间：${new Date().toLocaleString()}`;
+    }
+    updateTime();
+    setInterval(updateTime, 1000);
+
+    // 侧边栏切换功能
+    document.getElementById('sidebarToggle').addEventListener('click', function() {
+      const sidebar = document.getElementById('sidebar');
+      sidebar.classList.toggle('sidebar-open');
+    });
+
+    // 点击主内容区关闭侧边栏
+    document.querySelector('.main').addEventListener('click', function() {
+      const sidebar = document.getElementById('sidebar');
+      if (sidebar.classList.contains('sidebar-open')) {
+        sidebar.classList.remove('sidebar-open');
+      }
+    });
+
+    // ===================== 接口请求工具 =====================
+    async function request(url, options = {}) {
+      try {
+        const headers = {
+          'Content-Type': 'application/json',
+          ...options.headers
+        };
+        const response = await fetch(url, {
+          method: options.method || 'GET',
+          headers,
+          body: options.body ? JSON.stringify(options.body) : undefined
+        });
+        if (response.status === 401) {
+          window.location.href = '{{ url_for("auth.login") }}';
+          return null;
+        }
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.msg || '接口请求失败');
+        }
+        return data;
+      } catch (error) {
+        console.error('请求失败:', error);
+        alert(`操作失败：${error.message}`);
+        return null;
+      }
+    }
+
+    // ===================== 弹窗逻辑 =====================
+    let currentUsername = null;
+    const rechargeModal = document.getElementById('rechargeModal');
+
+    function openRechargeModal(username) {
+      currentUsername = username;
+      rechargeModal.style.display = 'flex';
+      document.getElementById('rechargeAmount').value = '';
+    }
+
+    document.getElementById('cancelRecharge').addEventListener('click', () => {
+      rechargeModal.style.display = 'none';
+    });
+
+    document.getElementById('confirmRecharge').addEventListener('click', async () => {
+      const amount = parseFloat(document.getElementById('rechargeAmount').value);
+      if (isNaN(amount) || amount <= 0) {
+        alert('请输入有效的充值金额');
+        return;
+      }
+      
+      showConfirmModal('充值确认', `确定为用户 ${currentUsername} 充值 ¥${amount.toFixed(2)} 吗？`, async () => {
+        const res = await request(API.userRecharge, {
+          method: 'POST',
+          body: { username: currentUsername, amount: amount }
+        });
+        if (res && res.code === 200) {
+          alert('充值成功');
+          rechargeModal.style.display = 'none';
+          loadUserList();
+        }
+      });
+    });
+
+    // ===================== 跳转用户详情 =====================
+    function goToUserDetail(username) {
+      // 跳转到用户详情页，携带用户名参数（需实现）
+      alert('查看用户 ' + username + ' 详情（功能待实现）');
+    }
+
+    // ===================== 批量操作 =====================
+    document.getElementById('batchDisableBtn').addEventListener('click', () => {
+      if (selectedUsernames.length === 0) {
+        alert('请先选择要操作的用户');
+        return;
+      }
+      showConfirmModal('批量禁用确认', `确定要禁用选中的 ${selectedUsernames.length} 个用户吗？`, () => {
+        alert('批量禁用功能待实现，请调用批量接口');
+      });
+    });
+
+    document.getElementById('batchEnableBtn').addEventListener('click', () => {
+      if (selectedUsernames.length === 0) {
+        alert('请先选择要操作的用户');
+        return;
+      }
+      showConfirmModal('批量启用确认', `确定要启用选中的 ${selectedUsernames.length} 个用户吗？`, () => {
+        alert('批量启用功能待实现，请调用批量接口');
+      });
+    });
+
+    document.getElementById('batchResetPwdBtn').addEventListener('click', () => {
+      if (selectedUsernames.length === 0) {
+        alert('请先选择要操作的用户');
+        return;
+      }
+      showConfirmModal('批量重置密码确认', `确定要重置选中的 ${selectedUsernames.length} 个用户的密码吗？`, () => {
+        alert('批量重置密码功能待实现，请调用批量接口');
+      });
+    });
+
+    // ===================== 操作按钮事件绑定 =====================
+    function bindOperateEvents() {
+      // 全选框
+      document.getElementById('checkAll').onclick = function() {
+        const isChecked = this.classList.contains('checked');
+        document.querySelectorAll('.user-checkbox').forEach(checkbox => {
+          if (isChecked) {
+            checkbox.classList.remove('checked');
+          } else {
+            checkbox.classList.add('checked');
+          }
+        });
+        updateSelectedStatus();
+      };
+
+      document.querySelectorAll('.user-checkbox').forEach(checkbox => {
+        checkbox.addEventListener('click', function(e) {
+          e.stopPropagation();
+          this.classList.toggle('checked');
+          updateSelectedStatus();
+        });
+      });
+
+      document.querySelectorAll('.user-name-link').forEach(link => {
+        link.addEventListener('click', () => {
+          const username = link.getAttribute('data-username');
+          goToUserDetail(username);
+        });
+      });
+
+      document.querySelectorAll('.operate-btn.recharge').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const username = btn.getAttribute('data-username');
+          openRechargeModal(username);
+        });
+      });
+
+      document.querySelectorAll('.operate-btn.status').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const username = btn.getAttribute('data-username');
+          const currentStatus = btn.getAttribute('data-status');
+          const newStatus = currentStatus === 'enabled' ? 'disabled' : 'enabled';
+          const actionText = newStatus === 'disabled' ? '禁用' : '启用';
+          
+          showConfirmModal(`${actionText}确认`, `确定要${actionText}用户 ${username} 吗？`, async () => {
+            const res = await request(API.userUpdateStatus, {
+              method: 'POST',
+              body: { username, status: newStatus }
+            });
+            if (res && res.code === 200) {
+              alert(`用户 ${username} 已${actionText}`);
+              loadUserList();
+            }
+          });
+        });
+      });
+
+      document.querySelectorAll('.operate-btn.reset').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const username = btn.getAttribute('data-username');
+          
+          showConfirmModal('重置密码确认', `确定要将用户 ${username} 的密码重置为随机密码吗？`, async () => {
+            const res = await request(API.userResetPwd, {
+              method: 'POST',
+              body: { username }
+            });
+            if (res && res.code === 200) {
+              alert(`用户 ${username} 密码已重置为：${res.data.new_password}`);
+            }
+          });
+        });
+      });
+    }
+
+    // ===================== 加载用户列表 =====================
+    async function loadUserList() {
+      const tableBody = document.getElementById('userTableBody');
+      const statsEl = document.getElementById('userStats');
+      
+      const params = new URLSearchParams({
+        page: pageParams.pageNum,
+        per_page: pageParams.pageSize,
+        keyword: pageParams.keyword,
+        status: pageParams.status
+      });
+
+      tableBody.innerHTML = '<tr><td colspan="9" class="loading">加载用户数据中...</td></tr>';
+      
+      const data = await request(`${API.userList}?${params.toString()}`);
+      
+      if (!data || !data.data) {
+        tableBody.innerHTML = '<tr><td colspan="9" class="empty-data"><div class="empty-icon">📄</div><div>暂无用户数据</div></td></tr>';
+        return;
+      }
+
+      const { list, total, pages } = data.data;
+
+      // 统计信息
+      const enabledCount = list.filter(u => u.status === 'enabled').length;
+      const disabledCount = list.filter(u => u.status === 'disabled').length;
+      statsEl.innerHTML = `
+        总计：<span>${total}</span> 个用户，正常：<span>${enabledCount}</span> 个，禁用：<span>${disabledCount}</span> 个
+      `;
+
+      if (list && list.length > 0) {
+        tableBody.innerHTML = '';
+        list.forEach(user => {
+          const tr = document.createElement('tr');
+          const statusTag = user.status === 'enabled'
+            ? '<span class="status-tag status-normal">正常</span>'
+            : '<span class="status-tag status-disabled">禁用</span>';
+          const statusBtnText = user.status === 'enabled' ? '禁用' : '启用';
+          
+          tr.innerHTML = `
+            <td class="checkbox-cell">
+              <div class="custom-checkbox user-checkbox" data-username="${user.username}"></div>
+            </td>
+            <td><span class="user-name-link" data-username="${user.username}">${user.username}</span></td>
+            <td>${user.realname || '-'}</td>
+            <td>${user.phone || '-'}</td>
+            <td style="color: var(--success); font-weight: 500;">¥${(user.balance || 0).toFixed(2)}</td>
+            <td>${statusTag}</td>
+            <td>${user.create_time || '-'}</td>
+            <td>-</td> <!-- 最后登录时间暂不显示 -->
+            <td>
+              <div class="operate-cell">
+                <button class="operate-btn recharge" data-username="${user.username}">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2v20M2 12h20"></path>
+                  </svg>
+                  快捷充值
+                </button>
+                <button class="operate-btn status" data-username="${user.username}" data-status="${user.status}">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M10.79 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                    <line x1="12" y1="9" x2="12" y2="13"></line>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                  </svg>
+                  ${statusBtnText}
+                </button>
+                <button class="operate-btn reset" data-username="${user.username}">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M2 20h.01"></path>
+                    <path d="M7 20v-4"></path>
+                    <path d="M12 20v-8"></path>
+                    <path d="M17 20V8"></path>
+                    <path d="M22 4v16h-6"></path>
+                    <path d="M16 4h6v6"></path>
+                    <path d="M2 20h16"></path>
+                  </svg>
+                  重置密码
+                </button>
+              </div>
+            </td>
+          `;
+          tableBody.appendChild(tr);
+        });
+        bindOperateEvents();
+        updateSelectedStatus();
+      } else {
+        tableBody.innerHTML = '<tr><td colspan="9" class="empty-data"><div class="empty-icon">📄</div><div>暂无用户数据</div></td></tr>';
+      }
+
+      updatePagination(total, pages);
+    }
+
+    // ===================== 分页功能 =====================
+    function updatePagination(total, pages) {
+      const pagination = document.getElementById('pagination');
+      pagination.innerHTML = '';
+      
+      const prevBtn = document.createElement('div');
+      prevBtn.className = `page-item ${pageParams.pageNum <= 1 ? 'disabled' : ''}`;
+      prevBtn.textContent = '上一页';
+      prevBtn.addEventListener('click', () => {
+        if (pageParams.pageNum > 1) {
+          pageParams.pageNum--;
+          loadUserList();
+        }
+      });
+      pagination.appendChild(prevBtn);
+      
+      let startPage = Math.max(1, pageParams.pageNum - 2);
+      let endPage = Math.min(pages, startPage + 4);
+      if (endPage - startPage < 4 && startPage > 1) {
+        startPage = Math.max(1, endPage - 4);
+      }
+      
+      for (let i = startPage; i <= endPage; i++) {
+        const pageBtn = document.createElement('div');
+        pageBtn.className = `page-item ${i === pageParams.pageNum ? 'active' : ''}`;
+        pageBtn.textContent = i;
+        pageBtn.addEventListener('click', () => {
+          pageParams.pageNum = i;
+          loadUserList();
+        });
+        pagination.appendChild(pageBtn);
+      }
+      
+      const nextBtn = document.createElement('div');
+      nextBtn.className = `page-item ${pageParams.pageNum >= pages ? 'disabled' : ''}`;
+      nextBtn.textContent = '下一页';
+      nextBtn.addEventListener('click', () => {
+        if (pageParams.pageNum < pages) {
+          pageParams.pageNum++;
+          loadUserList();
+        }
+      });
+      pagination.appendChild(nextBtn);
+      
+      document.getElementById('pageJumpBtn').onclick = function() {
+        const jumpPage = parseInt(document.getElementById('pageJumpInput').value);
+        if (jumpPage >= 1 && jumpPage <= pages) {
+          pageParams.pageNum = jumpPage;
+          loadUserList();
+        } else {
+          alert(`请输入1-${pages}之间的页码`);
+        }
+      };
+      
+      document.getElementById('pageSizeSelect').value = pageParams.pageSize;
+      document.getElementById('pageSizeSelect').onchange = function() {
+        pageParams.pageSize = parseInt(this.value);
+        pageParams.pageNum = 1;
+        loadUserList();
+      };
+    }
+
+    // ===================== 搜索和筛选 =====================
+    let searchTimer = null;
+    document.getElementById('userSearch').addEventListener('input', (e) => {
+      pageParams.keyword = e.target.value.trim();
+      pageParams.pageNum = 1;
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(loadUserList, 500);
+    });
+
+    document.getElementById('userStatusFilter').addEventListener('change', (e) => {
+      pageParams.status = e.target.value;
+      pageParams.pageNum = 1;
+      loadUserList();
+    });
+
+    // ===================== 页面初始化 =====================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadUserList();
+    });
+  </script>
+</body>
+</html>

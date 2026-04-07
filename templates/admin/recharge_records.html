@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>充值记录 - 早餐预定系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        /* 响应式适配 */
+        @media (max-width: 1440px) {
+            .container { padding: 20px; }
+        }
+
+        @media (max-width: 1200px) {
+            .container { padding: 16px; }
+            .card { padding: 20px; }
+        }
+
+        @media (max-width: 1024px) {
+            .container { padding: 12px; }
+            .card { padding: 16px; }
+            .data-table th, .data-table td { padding: 10px 12px; font-size: 13px; }
+        }
+
+        @media (max-width: 768px) {
+            .container { padding: 16px; }
+            .card { padding: 16px; }
+            .sidebar { width: 60px; overflow: hidden; }
+            .sidebar-title, .menu-item { font-size: 0; }
+            .page-title { font-size: 20px; }
+            .data-table th, .data-table td { padding: 10px 8px; font-size: 12px; }
+            .btn { padding: 8px 12px; font-size: 12px; }
+        }
+
+        @media (max-width: 480px) {
+            .container { padding: 10px; }
+            .card { padding: 12px; }
+            .page-title { font-size: 18px; }
+            .page-desc { font-size: 12px; }
+            .data-table th, .data-table td { padding: 8px 6px; font-size: 11px; }
+            .btn { padding: 6px 10px; font-size: 11px; }
+            .flex { flex-direction: column; gap: 10px; }
+        }
+
+        @media (max-width: 360px) {
+            .container { padding: 8px; }
+            .card { padding: 10px; }
+            .page-title { font-size: 16px; }
+            .data-table th, .data-table td { padding: 6px 4px; font-size: 10px; }
+            .btn { padding: 5px 8px; font-size: 10px; }
+        }
+    </style>
+    <script>
+        function toggleSidebar() {
+            var sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('collapsed');
+            localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
+        }
+        window.onload = function() {
+            var sidebar = document.getElementById('sidebar');
+            var isCollapsed = localStorage.getItem('sidebarCollapsed') === 'true';
+            if (isCollapsed) {
+                sidebar.classList.add('collapsed');
+            }
+        };
+    </script>
+</head>
+<body>
+    <div class="sidebar" id="sidebar">
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 1.5rem; margin-bottom: 1rem;">
+            <div class="sidebar-title">🍳 早餐系统管理</div>
+            <button class="toggle-btn" onclick="toggleSidebar()">☰</button>
+        </div>
+        <div style="display:flex; flex-direction: column; gap:0.5rem; flex-wrap:wrap;">
+            <a href="{{ url_for('admin.index') }}" class="menu-item">📊 后台首页</a>
+            <a href="{{ url_for('admin.orders') }}" class="menu-item">📝 订单管理</a>
+            <a href="{{ url_for('admin.dishes') }}" class="menu-item">🍳 菜品管理</a>
+            <a href="{{ url_for('admin.users') }}" class="menu-item">👥 用户管理</a>
+            <a href="{{ url_for('admin.recharge') }}" class="menu-item active">💰 充值管理</a>
+            <a href="{{ url_for('admin.logs') }}" class="menu-item">📋 操作日志</a>
+            <a href="{{ url_for('admin.admins') }}" class="menu-item">👤 管理员管理</a>
+            <a href="{{ url_for('admin.settings') }}" class="menu-item">🔧 系统设置</a>
+        </div>
+        <div class="logout-container">
+            <a href="{{ url_for('auth.logout') }}" class="logout-btn">🔓 退出登录</a>
+        </div>
+    </div>
+    <div class="main">
+        <div class="container">
+            <div class="page-header"><h1 class="page-title">充值记录</h1><p class="page-desc">共 {{ records|length }} 条记录，总充值金额：¥{{ "%.2f"|format(total_amount) }}</p></div>
+            <div class="card">
+                <div class="flex justify-between mb-20" style="flex-wrap:wrap;">
+                    <div></div>
+                    <div>
+                        <a href="{{ url_for('admin.recharge') }}" class="btn btn-success">➕ 新增充值</a>
+                        <a href="{{ url_for('admin.export_recharges') }}" class="btn btn-primary">📥 导出CSV</a>
+                    </div>
+                </div>
+                <div class="table-wrapper">
+                    <table class="data-table">
+                        <thead><tr><th>ID</th><th>用户名</th><th>充值金额</th><th>类型</th><th>操作员</th><th>充值时间</th></tr></thead>
+                        <tbody>
+                            {% for r in records %}
+                            <tr>
+                                <td>{{ r.id }}</td>
+                                <td>{{ r.username }}</td>
+                                <td><span style="color:var(--success);font-weight:bold;">+¥{{ "%.2f"|format(r.amount) }}</span></td>
+                                <td>{{ r.type }}</td>
+                                <td>{{ r.operator or '-' }}</td>
+                                <td>{{ r.time }}</td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="6" style="text-align:center;padding:40px;color:#999;">暂无充值记录</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

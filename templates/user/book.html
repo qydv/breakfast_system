@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>早餐预订 - 选择早餐</title>
+  <style>
+    /* ===== 设计令牌 Design Tokens ===== */
+    :root {
+      --primary: #165DFF;
+      --primary-light: #E8F3FF;
+      --primary-gradient: linear-gradient(135deg, #165DFF 0%, #4080FF 100%);
+      --success: #00B42A;
+      --success-light: #E8FFEA;
+      --warning: #FF7D00;
+      --warning-light: #FFF7E8;
+      --danger: #F53F3F;
+      --danger-light: #FFF2F2;
+      --text-main: #1D2129;
+      --text-normal: #4E5969;
+      --text-weak: #86909C;
+      --border: #E5E6EB;
+      --border-light: #F2F3F5;
+      --bg-white: #FFFFFF;
+      --bg-page: #F7F8FA;
+      --bg-card: #FAFBFC;
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 2px 8px rgba(0,0,0,0.04);
+      --shadow-md: 0 4px 16px rgba(0,0,0,0.08);
+      --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+      --transition-fast: 0.15s ease;
+      --transition-normal: 0.25s ease;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background: var(--bg-page);
+      color: var(--text-normal);
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ===== 页面容器 ===== */
+    .page-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    @media (max-width: 768px) {
+      .page-container {
+        padding: 16px;
+        padding-bottom: 80px;
+      }
+    }
+
+    /* ===== 顶部导航 ===== */
+    .header {
+      background: var(--bg-white);
+      padding: 20px 24px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .header::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--primary-gradient);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-left .brand-icon {
+      width: 32px;
+      height: 32px;
+      background: var(--primary-gradient);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+    }
+
+    .header-left .title {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .balance-card {
+      background: var(--primary-gradient);
+      padding: 10px 18px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: white;
+      font-size: 15px;
+      font-weight: 600;
+      box-shadow: 0 4px 16px rgba(22,93,255,0.25);
+    }
+
+    .balance-card svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .btn {
+      padding: 10px 18px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 500;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all var(--transition-fast);
+      text-decoration: none;
+      color: white;
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text-normal);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--border-light);
+      border-color: var(--text-weak);
+      transform: translateY(-1px);
+    }
+
+    /* ===== 页面标题区 ===== */
+    .page-header {
+      margin-bottom: 24px;
+    }
+
+    .page-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .page-subtitle {
+      font-size: 14px;
+      color: var(--text-weak);
+    }
+
+    /* ===== 分类筛选 ===== */
+    .category-filter {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .category-btn {
+      padding: 8px 16px;
+      background: var(--bg-white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-full);
+      font-size: 14px;
+      color: var(--text-normal);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .category-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .category-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    /* ===== 错误消息 ===== */
+    .alert {
+      padding: 16px 20px;
+      border-radius: var(--radius-md);
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .alert-error {
+      background: var(--danger-light);
+      color: var(--danger);
+      border: 1px solid rgba(245,63,63,0.2);
+    }
+
+    .alert svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    /* ===== 菜品网格 ===== */
+    .dish-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .dish-card {
+      background: var(--bg-white);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: all var(--transition-normal);
+      border: 1px solid var(--border-light);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .dish-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .dish-card.disabled {
+      opacity: 0.6;
+      pointer-events: none;
+    }
+
+    .dish-img {
+      width: 100%;
+      height: 160px;
+      background: linear-gradient(135deg, var(--primary-light) 0%, var(--bg-card) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 64px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .dish-img::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 60%);
+      animation: shimmer 3s infinite;
+    }
+
+    @keyframes shimmer {
+      0%, 100% { transform: translateX(-100%) rotate(45deg); }
+      50% { transform: translateX(100%) rotate(45deg); }
+    }
+
+    .dish-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      padding: 4px 10px;
+      background: rgba(255,255,255,0.95);
+      border-radius: var(--radius-full);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-normal);
+      backdrop-filter: blur(4px);
+    }
+
+    .dish-content {
+      padding: 20px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .dish-header {
+      margin-bottom: 12px;
+    }
+
+    .dish-name {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .dish-category {
+      display: inline-block;
+      padding: 2px 10px;
+      background: var(--bg-card);
+      border-radius: var(--radius-full);
+      font-size: 12px;
+      color: var(--text-weak);
+    }
+
+    .dish-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: auto;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-light);
+    }
+
+    .dish-price {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--danger);
+    }
+
+    .dish-price::before {
+      content: '¥';
+      font-size: 14px;
+      margin-right: 2px;
+    }
+
+    .dish-stock {
+      font-size: 13px;
+      color: var(--success);
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .dish-stock.low {
+      color: var(--warning);
+    }
+
+    .dish-stock.out {
+      color: var(--danger);
+    }
+
+    .btn-book {
+      width: 100%;
+      margin-top: 16px;
+      padding: 12px;
+      background: var(--primary-gradient);
+      color: white;
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-book:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 16px rgba(22,93,255,0.3);
+    }
+
+    .btn-book:disabled {
+      background: var(--border);
+      color: var(--text-weak);
+      cursor: not-allowed;
+    }
+
+    /* ===== 空状态 ===== */
+    .empty-state {
+      grid-column: 1/-1;
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-weak);
+    }
+
+    .empty-icon {
+      width: 100px;
+      height: 100px;
+      margin: 0 auto 20px;
+      background: var(--bg-card);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 50px;
+    }
+
+    .empty-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+
+    .empty-desc {
+      font-size: 14px;
+    }
+
+    /* ===== 确认弹窗 ===== */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transition: all var(--transition-normal);
+    }
+
+    .modal-overlay.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal {
+      background: var(--bg-white);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      max-width: 400px;
+      width: 90%;
+      transform: scale(0.9);
+      transition: transform var(--transition-normal);
+    }
+
+    .modal-overlay.show .modal {
+      transform: scale(1);
+    }
+
+    .modal-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .modal-icon {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 16px;
+      background: var(--warning-light);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--warning);
+      font-size: 32px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .modal-body {
+      text-align: center;
+      color: var(--text-normal);
+      margin-bottom: 24px;
+      line-height: 1.6;
+    }
+
+    .modal-body strong {
+      color: var(--danger);
+    }
+
+    .modal-footer {
+      display: flex;
+      gap: 12px;
+    }
+
+    .modal-btn {
+      flex: 1;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      transition: all var(--transition-fast);
+    }
+
+    .modal-btn-cancel {
+      background: var(--bg-card);
+      color: var(--text-normal);
+    }
+
+    .modal-btn-cancel:hover {
+      background: var(--border-light);
+    }
+
+    .modal-btn-confirm {
+      background: var(--primary-gradient);
+      color: white;
+    }
+
+    .modal-btn-confirm:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(22,93,255,0.25);
+    }
+
+    /* ===== 底部导航（移动端） ===== */
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--bg-white);
+      border-top: 1px solid var(--border-light);
+      padding: 4px 0;
+      z-index: 100;
+    }
+
+    .mobile-nav-list {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+    }
+
+    .mobile-nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 4px 16px;
+      color: var(--text-weak);
+      text-decoration: none;
+      font-size: 11px;
+      transition: color var(--transition-fast);
+    }
+
+    .mobile-nav-item.active,
+    .mobile-nav-item:hover {
+      color: var(--primary);
+    }
+
+    .mobile-nav-item svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    /* ===== 响应式适配 ===== */
+    @media (max-width: 1440px) {
+      .dish-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    @media (max-width: 1200px) {
+      .dish-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (max-width: 1024px) {
+      .dish-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+      }
+
+      .header-right {
+        flex-wrap: wrap;
+        gap: var(--space-sm);
+      }
+
+      .btn {
+        font-size: 13px;
+        padding: 8px 14px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .header {
+        padding: 16px;
+      }
+
+      .header-left .title {
+        font-size: 18px;
+      }
+
+      .header-right {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .btn span {
+        display: none;
+      }
+
+      .btn {
+        padding: 10px;
+      }
+
+      .page-title {
+        font-size: 20px;
+      }
+
+      .dish-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
+
+      .dish-img {
+        height: 120px;
+        font-size: 48px;
+      }
+
+      .dish-content {
+        padding: 12px;
+      }
+
+      .dish-name {
+        font-size: 15px;
+      }
+
+      .dish-price {
+        font-size: 18px;
+      }
+
+      .btn-book {
+        padding: 10px;
+        font-size: 14px;
+      }
+
+      .mobile-nav {
+        display: block;
+      }
+
+      .modal {
+        max-width: 90%;
+        padding: 20px;
+      }
+
+      .modal-icon {
+        width: 56px;
+        height: 56px;
+        font-size: 28px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .dish-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .page-container {
+        padding: var(--space-md);
+      }
+
+      .header {
+        padding: var(--space-md);
+      }
+
+      .header-left .title {
+        font-size: 16px;
+      }
+
+      .page-title {
+        font-size: 18px;
+      }
+
+      .dish-img {
+        height: 100px;
+        font-size: 40px;
+      }
+
+      .dish-content {
+        padding: 10px;
+      }
+
+      .dish-name {
+        font-size: 14px;
+      }
+
+      .dish-price {
+        font-size: 16px;
+      }
+
+      .btn-book {
+        padding: 8px;
+        font-size: 13px;
+      }
+
+      .modal {
+        padding: 16px;
+      }
+
+      .modal-icon {
+        width: 48px;
+        height: 48px;
+        font-size: 24px;
+      }
+
+      .modal-header {
+        margin-bottom: 16px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .page-container {
+        padding: var(--space-sm);
+      }
+
+      .header {
+        padding: var(--space-sm);
+      }
+
+      .header-left .title {
+        font-size: 15px;
+      }
+
+      .page-title {
+        font-size: 16px;
+      }
+
+      .dish-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        padding: var(--space-sm);
+      }
+
+      .dish-img {
+        height: 90px;
+        font-size: 36px;
+      }
+
+      .dish-content {
+        padding: var(--space-sm);
+      }
+
+      .dish-name {
+        font-size: 13px;
+      }
+
+      .dish-price {
+        font-size: 15px;
+      }
+
+      .btn-book {
+        padding: 6px 12px;
+        font-size: 12px;
+      }
+
+      .modal {
+        padding: 12px;
+      }
+
+      .modal-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 20px;
+      }
+    }
+
+    /* ===== 动画 ===== */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-in {
+      animation: fadeInUp 0.5s ease forwards;
+    }
+
+    .animate-delay-1 { animation-delay: 0.1s; }
+    .animate-delay-2 { animation-delay: 0.2s; }
+    .animate-delay-3 { animation-delay: 0.3s; }
+  </style>
+</head>
+<body>
+  <div class="page-container">
+    <!-- 顶部导航 -->
+    <header class="header animate-in">
+      <div class="header-left">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M18 8h1a4 4 0 0 1 0 8h-1"></path>
+            <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path>
+            <line x1="6" y1="1" x2="6" y2="4"></line>
+            <line x1="10" y1="1" x2="10" y2="4"></line>
+            <line x1="14" y1="1" x2="14" y2="4"></line>
+          </svg>
+        </div>
+        <div class="title">早餐预订</div>
+      </div>
+      <div class="header-right">
+        <div class="balance-card" id="balance-display">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6"></path>
+            <rect x="2" y="12" width="20" height="8" rx="2"></rect>
+            <circle cx="12" cy="16" r="1"></circle>
+          </svg>
+          <span>¥{{ "%.2f"|format(balance) }}</span>
+        </div>
+        <a href="{{ url_for('user.home') }}" class="btn btn-secondary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+          </svg>
+          <span>返回首页</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- 页面标题 -->
+    <div class="page-header animate-in animate-delay-1">
+      <h1 class="page-title">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--primary);">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+        选择您想要的早餐
+      </h1>
+      <p class="page-subtitle">今日共有 {{ dishes|length }} 款美味早餐供您选择</p>
+    </div>
+
+    <!-- 错误消息 -->
+    {% if msg %}
+    <div class="alert alert-error animate-in animate-delay-1">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </svg>
+      {{ msg }}
+    </div>
+    {% endif %}
+
+    <!-- 菜品网格 -->
+    <div class="dish-grid animate-in animate-delay-2">
+      {% for dish in dishes %}
+      <div class="dish-card {{ 'disabled' if dish.disabled else '' }}" data-category="{{ dish.category }}">
+        <div class="dish-img">
+          {% if dish.image %}
+          <img src="{{ url_for('static', filename=dish.image) }}" alt="{{ dish.name }}" style="width:100%;height:100%;object-fit:cover;">
+          {% else %}
+          🍳
+          {% endif %}
+          <span class="dish-badge">{{ dish.category }}</span>
+        </div>
+        <div class="dish-content">
+          <div class="dish-header">
+            <div class="dish-name">{{ dish.name }}</div>
+          </div>
+          <div class="dish-meta">
+            <div class="dish-price">{{ "%.2f"|format(dish.price) }}</div>
+            <div class="dish-stock {{ 'out' if '已售罄' in dish.stock_info else 'low' if '剩余' in dish.stock_info else '' }}">
+              {% if '已售罄' in dish.stock_info %}
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+              {% elif '剩余' in dish.stock_info %}
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                <line x1="12" y1="9" x2="12" y2="13"></line>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+              </svg>
+              {% else %}
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              {% endif %}
+              {{ dish.stock_info }}
+            </div>
+          </div>
+          <form method="post" style="margin:0;" onsubmit="return handleBook(event, {{ balance }}, {{ dish.price }}, '{{ dish.name }}');">
+            <input type="hidden" name="dish_id" value="{{ dish.id }}">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+              <label style="font-size:13px;color:var(--text-weak);">购买数量：</label>
+              <div style="display:flex;align-items:center;border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden;">
+                <button type="button" onclick="changeQty(this, -1)" style="width:32px;height:32px;border:none;background:var(--bg-card);cursor:pointer;font-size:16px;color:var(--text-normal);">-</button>
+                <input type="number" name="quantity" value="1" min="1" max="{{ dish.daily_limit if dish.daily_limit > 0 else 99 }}" class="qty-input" style="width:50px;height:32px;border:none;text-align:center;font-size:14px;font-weight:600;" oninput="updateTotal(this, {{ dish.price }})">
+                <button type="button" onclick="changeQty(this, 1)" style="width:32px;height:32px;border:none;background:var(--bg-card);cursor:pointer;font-size:16px;color:var(--text-normal);">+</button>
+              </div>
+              <span class="total-price" style="font-size:14px;color:var(--danger);font-weight:600;">¥{{ "%.2f"|format(dish.price) }}</span>
+            </div>
+            <button type="submit" class="btn-book" {% if dish.disabled %}disabled{% endif %}>
+              {% if dish.disabled %}
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+              已售罄
+              {% else %}
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              立即预订
+              {% endif %}
+            </button>
+          </form>
+        </div>
+      </div>
+      {% else %}
+      <div class="empty-state animate-in">
+        <div class="empty-icon">🍽️</div>
+        <div class="empty-title">暂无上架菜品</div>
+        <div class="empty-desc">请稍后再来看看吧~</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- 确认弹窗 -->
+  <div class="modal-overlay" id="confirmModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-icon">⚠️</div>
+        <div class="modal-title">余额不足</div>
+      </div>
+      <div class="modal-body">
+        您的当前余额不足，无法完成预订。<br>
+        当前余额：<strong id="modalBalance">¥0.00</strong><br>
+        订单金额：<strong id="modalPrice">¥0.00</strong>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="modal-btn modal-btn-cancel" onclick="closeModal()">取消</button>
+        <a href="{{ url_for('user.home') }}" class="modal-btn modal-btn-confirm" style="text-decoration: none; text-align: center;">返回首页</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 预订确认弹窗 -->
+  <div class="modal-overlay" id="bookConfirmModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-icon" style="background:#E8F3FF;color:#165DFF;">🍳</div>
+        <div class="modal-title">确认预订</div>
+      </div>
+      <div class="modal-body" id="bookConfirmBody">
+        确认预订该菜品吗？
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="modal-btn modal-btn-cancel" id="bookCancelBtn">取消</button>
+        <button type="button" class="modal-btn modal-btn-confirm" id="bookConfirmBtn">确认预订</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 移动端底部导航 -->
+  <nav class="mobile-nav">
+    <div class="mobile-nav-list">
+      <a href="{{ url_for('user.home') }}" class="mobile-nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+          <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        </svg>
+        首页
+      </a>
+      <a href="{{ url_for('user.book') }}" class="mobile-nav-item active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 8h1a4 4 0 0 1 0 8h-1"></path>
+          <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path>
+        </svg>
+        预订
+      </a>
+      <a href="{{ url_for('user.orders') }}" class="mobile-nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+        订单
+      </a>
+      <a href="{{ url_for('user.change_password') }}" class="mobile-nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+        我的
+      </a>
+    </div>
+  </nav>
+
+  <script>
+    // 余额实时刷新
+    function refreshBalance() {
+      fetch('{{ url_for("user.api_balance") }}')
+        .then(r => r.json())
+        .then(d => {
+          const balanceEl = document.getElementById('balance-display');
+          if (balanceEl) {
+            balanceEl.innerHTML = `
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 12V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6"></path>
+                <rect x="2" y="12" width="20" height="8" rx="2"></rect>
+                <circle cx="12" cy="16" r="1"></circle>
+              </svg>
+              <span>¥${d.balance.toFixed(2)}</span>
+            `;
+          }
+        })
+        .catch(err => console.log('余额刷新失败:', err));
+    }
+
+    setInterval(refreshBalance, 3000);
+
+    // 数量控制
+    function changeQty(btn, delta) {
+      var container = btn.parentElement;
+      var input = container.querySelector('.qty-input');
+      var newVal = parseInt(input.value) + delta;
+      var min = parseInt(input.min) || 1;
+      var max = parseInt(input.max) || 99;
+      if (newVal < min) newVal = min;
+      if (newVal > max) newVal = max;
+      input.value = newVal;
+      input.dispatchEvent(new Event('input'));
+    }
+    
+    function updateTotal(input, price) {
+      var qty = parseInt(input.value) || 1;
+      var total = qty * price;
+      var totalEl = input.closest('form').querySelector('.total-price');
+      if (totalEl) {
+        totalEl.textContent = '¥' + total.toFixed(2);
+      }
+    }
+
+    // 预订确认相关变量
+    let pendingForm = null;
+
+    // 预订处理
+    function handleBook(event, balance, price, dishName) {
+      var form = event.target;
+      var qtyInput = form.querySelector('input[name="quantity"]');
+      var qty = qtyInput ? parseInt(qtyInput.value) || 1 : 1;
+      var totalPrice = price * qty;
+      
+      if (balance < totalPrice) {
+        event.preventDefault();
+        document.getElementById('modalBalance').textContent = '¥' + balance.toFixed(2);
+        document.getElementById('modalPrice').textContent = '¥' + totalPrice.toFixed(2);
+        document.getElementById('confirmModal').classList.add('show');
+        return false;
+      }
+      
+      // 使用自定义弹窗
+      event.preventDefault();
+      pendingForm = event.target;
+      var qtyText = qty > 1 ? ' × ' + qty + ' 份' : '';
+      document.getElementById('bookConfirmBody').innerHTML = 
+        '确认预订「<strong style="color:#165DFF;">' + dishName + '</strong>」' + qtyText + '吗？<br>' +
+        '订单金额：<strong style="color:#F53F3F;">¥' + totalPrice.toFixed(2) + '</strong>';
+      document.getElementById('bookConfirmModal').classList.add('show');
+      document.getElementById('bookConfirmBtn').focus();
+      return false;
+    }
+
+    // 确认预订
+    document.getElementById('bookConfirmBtn').onclick = function() {
+      if (pendingForm) {
+        pendingForm.submit();
+        pendingForm = null;
+      }
+      document.getElementById('bookConfirmModal').classList.remove('show');
+    };
+
+    // 取消预订
+    document.getElementById('bookCancelBtn').onclick = function() {
+      pendingForm = null;
+      document.getElementById('bookConfirmModal').classList.remove('show');
+    };
+
+    // 回车键确认
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' && document.getElementById('bookConfirmModal').classList.contains('show')) {
+        if (pendingForm) {
+          pendingForm.submit();
+          pendingForm = null;
+        }
+        document.getElementById('bookConfirmModal').classList.remove('show');
+      }
+      if (e.key === 'Escape') {
+        if (document.getElementById('bookConfirmModal').classList.contains('show')) {
+          pendingForm = null;
+          document.getElementById('bookConfirmModal').classList.remove('show');
+        }
+        if (document.getElementById('confirmModal').classList.contains('show')) {
+          closeModal();
+        }
+      }
+    });
+
+    // 关闭弹窗
+    function closeModal() {
+      document.getElementById('confirmModal').classList.remove('show');
+    }
+
+    // 点击遮罩关闭
+    document.getElementById('confirmModal').addEventListener('click', function(e) {
+      if (e.target === this) {
+        closeModal();
+      }
+    });
+
+    // 页面加载动画
+    document.addEventListener('DOMContentLoaded', function() {
+      const animatedElements = document.querySelectorAll('.animate-in');
+      animatedElements.forEach((el, index) => {
+        el.style.opacity = '0';
+        setTimeout(() => {
+          el.style.opacity = '1';
+        }, index * 100);
+      });
+    });
+  </script>
+</body>
+</html>

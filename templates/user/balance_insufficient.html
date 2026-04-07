@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>余额不足 - 早餐预定系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="page-header"><h1 class="page-title">⚠️ 余额不足</h1></div>
+        <div class="card msg-error text-center" style="padding:40px;">
+            <h2 style="font-size:20px;margin-bottom:16px;">您的账户余额不足</h2>
+            <p style="font-size:16px;margin-bottom:8px;">当前余额：<span style="color:var(--danger);font-weight:bold;">¥{{ "%.2f"|format(balance) }}</span></p>
+            <p style="font-size:16px;margin-bottom:24px;">订单金额：<span style="color:var(--warning);font-weight:bold;">¥{{ "%.2f"|format(price) }}</span></p>
+            <p style="color:#999;">如需充值请联系管理员</p>
+            <a href="{{ url_for('user.home') }}" class="btn btn-primary">返回首页</a>
+        </div>
+    </div>
+</body>
+</html>

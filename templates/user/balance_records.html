@@ -1,0 +1,111 @@
+{% extends "user/base.html" %}
+
+{% block title %}余额明细 - 早餐预定系统{% endblock %}
+
+{% block extra_css %}
+<style>
+.balance-card {
+  background: linear-gradient(135deg, #E8F3FF, #165DFF);
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.balance-label {
+  font-size: 14px;
+  color: #86909C;
+}
+.balance-value {
+  font-size: 36px;
+  font-weight: 700;
+  color: #165DFF;
+}
+.balance-value span {
+  font-size: 14px;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">余额明细</h1>
+  <p class="page-subtitle">查看您的账户余额变动记录</p>
+</div>
+
+<div class="balance-card">
+  <div class="balance-label">当前余额</div>
+  <div class="balance-value">¥{{ "%.2f"|format(balance) }}</div>
+</div>
+
+<div class="records-section">
+  <div class="section-header">
+    <h2>交易记录</h2>
+    <span class="record-count">共 {{ total }} 条记录</span>
+  </div>
+
+  {% if records %}
+  <div class="records-list">
+    {% for record in records %}
+    <div class="record-item">
+      <div class="record-icon {{ 'income' if record.type in ['recharge', 'register_gift', 'refund'] else 'expense' }}">
+        {% if record.type in ['recharge', 'register_gift', 'refund'] %}
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+          <polyline points="17 18 23 12"></polyline>
+        {% else %}
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="23 18 13.5 8.5 9.5 1 18"></polyline>
+          <polyline points="17 6 23 18"></polyline>
+        {% endif %}
+      </div>
+      <div class="record-info">
+        <div class="record-title">
+          {% if record.type == 'recharge' %}
+          账户充值
+          {% elif record.type == 'register_gift' %}
+          注册赠送
+          {% elif record.type == 'refund' %}
+          退款返还
+          {% elif record.type == 'order' %}
+          预订扣款
+          {% else %}
+          消费
+          {% endif %}
+        </div>
+        <div class="record-desc">{{ record.description or '-' }}</div>
+        <div class="record-meta">
+          <span class="record-time">{{ record.create_time }}</span>
+        </div>
+      </div>
+    </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="12"></line>
+        <line x1="12" y2="12"></line>
+        <line x1="12" y1="12"></line>
+        <line x1="12" y2="12"></line>
+      </svg>
+    </div>
+    <p class="empty-text">暂无交易记录</p>
+  </div>
+  {% endif %}
+</div>
+
+{% if total_pages > 1 %}
+<div class="pagination">
+  {% for i in range(1, total_pages + 1) %}
+  <a href="{{ url_for('user.balance_records', page=i) }}" class="page-link {{ 'active' if i == page else '' }}">{{ i }}</a>
+  {% endfor %}
+  {% if total_pages > 1 %}
+  <a href="{{ url_for('user.balance_records', page=page + 1) }}" class="page-link">下一页</a>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}
+{% endblock %}

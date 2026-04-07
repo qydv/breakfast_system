@@ -1,0 +1,289 @@
+<!-- 实时通知组件 -->
+<div id="notification-container" class="notification-container"></div>
+
+<!-- 提示音 -->
+<audio id="notification-sound" preload="auto">
+  <source src="{{ url_for('static', filename='sounds/notification.mp3') }}" type="audio/mpeg">
+</audio>
+
+<style>
+  .notification-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 400px;
+  }
+
+  .notification-item {
+    background: white;
+    border-radius: 12px;
+    padding: 16px 20px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    animation: slideInRight 0.3s ease;
+    border-left: 4px solid #165DFF;
+    min-width: 320px;
+  }
+
+  .notification-item.order {
+    border-left-color: #165DFF;
+  }
+
+  .notification-item.payment {
+    border-left-color: #00B42A;
+  }
+
+  .notification-item.system {
+    border-left-color: #FF7D00;
+  }
+
+  .notification-item.error {
+    border-left-color: #F53F3F;
+  }
+
+  @keyframes slideInRight {
+    from {
+      opacity: 0;
+      transform: translateX(100%);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes slideOutRight {
+    from {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    to {
+      opacity: 0;
+      transform: translateX(100%);
+    }
+  }
+
+  .notification-item.hiding {
+    animation: slideOutRight 0.3s ease forwards;
+  }
+
+  .notification-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .notification-item.order .notification-icon {
+    background: #E8F3FF;
+    color: #165DFF;
+  }
+
+  .notification-item.payment .notification-icon {
+    background: #E8FFEA;
+    color: #00B42A;
+  }
+
+  .notification-item.system .notification-icon {
+    background: #FFF7E8;
+    color: #FF7D00;
+  }
+
+  .notification-item.error .notification-icon {
+    background: #FFF2F2;
+    color: #F53F3F;
+  }
+
+  .notification-content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .notification-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #1D2129;
+    margin-bottom: 4px;
+  }
+
+  .notification-message {
+    font-size: 13px;
+    color: #4E5969;
+    line-height: 1.5;
+  }
+
+  .notification-close {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    color: #86909C;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+
+  .notification-close:hover {
+    background: #F2F3F5;
+    color: #1D2129;
+  }
+
+  /* 移动端适配 */
+  @media (max-width: 768px) {
+    .notification-container {
+      left: 16px;
+      right: 16px;
+      top: 16px;
+      max-width: none;
+    }
+
+    .notification-item {
+      min-width: auto;
+      width: 100%;
+    }
+  }
+</style>
+
+<!-- WebSocket 脚本暂时禁用 -->
+<!-- <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script> -->
+<script>
+  // 生成提示音（使用Web Audio API生成简单的提示音）
+  function playNotificationSound() {
+    try {
+      const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      const oscillator = audioContext.createOscillator();
+      const gainNode = audioContext.createGain();
+
+      oscillator.connect(gainNode);
+      gainNode.connect(audioContext.destination);
+
+      // 设置音调 - 悦耳的双音调
+      oscillator.frequency.setValueAtTime(523.25, audioContext.currentTime); // C5
+      oscillator.frequency.setValueAtTime(659.25, audioContext.currentTime + 0.1); // E5
+
+      // 设置音量包络
+      gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+
+      oscillator.start(audioContext.currentTime);
+      oscillator.stop(audioContext.currentTime + 0.3);
+    } catch (e) {
+      console.log('无法播放提示音:', e);
+    }
+  }
+
+  // 显示通知
+  function showNotification(type, title, message, duration = 5000) {
+    const container = document.getElementById('notification-container');
+
+    // 创建通知元素
+    const notification = document.createElement('div');
+    notification.className = `notification-item ${type}`;
+
+    // 图标映射
+    const icons = {
+      order: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>',
+      payment: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>',
+      system: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+      error: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>'
+    };
+
+    notification.innerHTML = `
+      <div class="notification-icon">${icons[type] || icons.system}</div>
+      <div class="notification-content">
+        <div class="notification-title">${title}</div>
+        <div class="notification-message">${message}</div>
+      </div>
+      <button class="notification-close" onclick="this.parentElement.remove()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    `;
+
+    container.appendChild(notification);
+
+    // 播放提示音（仅管理员端播放）
+    const isAdminPage = window.location.pathname.includes('/admin');
+    if (isAdminPage) {
+      playNotificationSound();
+    }
+
+    // 自动关闭
+    if (duration > 0) {
+      setTimeout(() => {
+        notification.classList.add('hiding');
+        setTimeout(() => notification.remove(), 300);
+      }, duration);
+    }
+
+    return notification;
+  }
+
+  // WebSocket 连接暂时禁用
+  // 初始化 WebSocket 连接
+  /*
+  (function initWebSocket() {
+    const socket = io();
+
+    // 连接成功
+    socket.on('connect', function() {
+      console.log('WebSocket 已连接');
+
+      // 根据页面类型发送登录事件
+      const isAdminPage = window.location.pathname.includes('/admin');
+      const isUserPage = window.location.pathname.includes('/user');
+
+      if (isAdminPage) {
+        // 从页面获取管理员用户名
+        const username = document.querySelector('[data-username]')?.dataset.username;
+        if (username) {
+          socket.emit('admin_login', { username: username });
+        }
+      } else if (isUserPage) {
+        // 从页面获取用户名
+        const username = document.querySelector('[data-username]')?.dataset.username;
+        if (username) {
+          socket.emit('user_login', { username: username });
+        }
+      }
+    });
+
+    // 接收通知
+    socket.on('notification', function(data) {
+      console.log('收到通知:', data);
+      showNotification(
+        data.type || 'system',
+        data.title || '通知',
+        data.message || '',
+        5000
+      );
+    });
+
+    // 登录成功
+    socket.on('login_success', function(data) {
+      console.log(data.message);
+    });
+
+    // 断开连接
+    socket.on('disconnect', function() {
+      console.log('WebSocket 已断开');
+    });
+
+    // 将 socket 暴露到全局，方便其他脚本使用
+    window.notificationSocket = socket;
+  })();
+  */
+  console.log('WebSocket 功能暂时禁用');
+</script>

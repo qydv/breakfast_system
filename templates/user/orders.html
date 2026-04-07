@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>我的订单 - 早餐预定系统</title>
+  <style>
+    /* ===== 设计令牌 Design Tokens ===== */
+    :root {
+      --primary: #165DFF;
+      --primary-light: #E8F3FF;
+      --primary-gradient: linear-gradient(135deg, #165DFF 0%, #4080FF 100%);
+      --success: #00B42A;
+      --success-light: #E8FFEA;
+      --warning: #FF7D00;
+      --warning-light: #FFF7E8;
+      --danger: #F53F3F;
+      --danger-light: #FFF2F2;
+      --text-main: #1D2129;
+      --text-normal: #4E5969;
+      --text-weak: #86909C;
+      --border: #E5E6EB;
+      --border-light: #F2F3F5;
+      --bg-white: #FFFFFF;
+      --bg-page: #F7F8FA;
+      --bg-card: #FAFBFC;
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 2px 8px rgba(0,0,0,0.04);
+      --shadow-md: 0 4px 16px rgba(0,0,0,0.08);
+      --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+      --transition-fast: 0.15s ease;
+      --transition-normal: 0.25s ease;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background: var(--bg-page);
+      color: var(--text-normal);
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ===== 页面容器 ===== */
+    .page-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    @media (max-width: 768px) {
+      .page-container {
+        padding: 16px;
+        padding-bottom: 80px;
+      }
+    }
+
+    /* ===== 顶部导航 ===== */
+    .header {
+      background: var(--bg-white);
+      padding: 20px 24px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .header::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--primary-gradient);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-left .brand-icon {
+      width: 32px;
+      height: 32px;
+      background: var(--primary-gradient);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+    }
+
+    .header-left .title {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn {
+      padding: 10px 18px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 500;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all var(--transition-fast);
+      text-decoration: none;
+      color: white;
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text-normal);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--border-light);
+      border-color: var(--text-weak);
+      transform: translateY(-1px);
+    }
+
+    /* ===== 统计卡片 ===== */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--bg-white);
+      padding: 20px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      transition: all var(--transition-normal);
+    }
+
+    .stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .stat-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+
+    .stat-icon.primary {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .stat-icon.success {
+      background: var(--success-light);
+      color: var(--success);
+    }
+
+    .stat-icon.warning {
+      background: var(--warning-light);
+      color: var(--warning);
+    }
+
+    .stat-content {
+      flex: 1;
+    }
+
+    .stat-label {
+      font-size: 13px;
+      color: var(--text-weak);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .stat-value.danger {
+      color: var(--danger);
+    }
+
+    /* ===== 订单列表 ===== */
+    .order-section {
+      background: var(--bg-white);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .order-section-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .order-count {
+      font-size: 13px;
+      color: var(--text-weak);
+      font-weight: 400;
+    }
+
+    /* ===== 订单表格 ===== */
+    .order-table-wrapper {
+      overflow-x: auto;
+    }
+
+    .order-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .order-table th {
+      background: var(--bg-card);
+      color: var(--text-normal);
+      font-weight: 600;
+      padding: 16px;
+      text-align: left;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .order-table td {
+      padding: 16px;
+      border-bottom: 1px solid var(--border-light);
+      color: var(--text-normal);
+      font-size: 14px;
+    }
+
+    .order-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .order-table tbody tr {
+      transition: background var(--transition-fast);
+    }
+
+    .order-table tbody tr:hover {
+      background: var(--bg-card);
+    }
+
+    .order-no {
+      font-family: 'SF Mono', monospace;
+      font-size: 13px;
+      color: var(--text-weak);
+      background: var(--bg-card);
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+    }
+
+    .dish-name {
+      font-weight: 500;
+      color: var(--text-main);
+    }
+
+    .price {
+      font-weight: 600;
+      color: var(--danger);
+    }
+
+    .price::before {
+      content: '¥';
+      font-size: 12px;
+      margin-right: 2px;
+    }
+
+    .time {
+      font-size: 13px;
+      color: var(--text-weak);
+    }
+
+    /* ===== 状态标签 ===== */
+    .status-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .status-pending {
+      background: var(--warning-light);
+      color: var(--warning);
+    }
+
+    .status-completed {
+      background: var(--success-light);
+      color: var(--success);
+    }
+
+    .status-cancelled {
+      background: var(--danger-light);
+      color: var(--danger);
+    }
+
+    /* ===== 操作按钮 ===== */
+    .action-btn {
+      padding: 8px 16px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 500;
+      border: none;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      background: var(--danger-light);
+      color: var(--danger);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .action-btn:hover {
+      background: var(--danger);
+      color: white;
+      transform: translateY(-1px);
+    }
+
+    /* ===== 分页 ===== */
+    .pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      padding: 20px 24px;
+      border-top: 1px solid var(--border-light);
+      flex-wrap: wrap;
+    }
+
+    .page-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 36px;
+      height: 36px;
+      padding: 0 12px;
+      background: var(--bg-white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      color: var(--text-normal);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all var(--transition-fast);
+    }
+
+    .page-link:hover {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .page-item.active .page-link {
+      background: var(--primary-gradient);
+      border-color: var(--primary);
+      color: white;
+      box-shadow: 0 2px 8px rgba(22,93,255,0.2);
+    }
+
+    .page-item.disabled .page-link {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* ===== 空状态 ===== */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+    }
+
+    .empty-icon {
+      width: 100px;
+      height: 100px;
+      margin: 0 auto 24px;
+      background: var(--bg-card);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 50px;
+    }
+
+    .empty-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+
+    .empty-desc {
+      font-size: 14px;
+      color: var(--text-weak);
+      margin-bottom: 24px;
+    }
+
+    .btn-primary {
+      padding: 14px 28px;
+      background: var(--primary-gradient);
+      color: white;
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 16px rgba(22,93,255,0.3);
+    }
+
+    /* ===== 底部导航（移动端） ===== */
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--bg-white);
+      border-top: 1px solid var(--border-light);
+      padding: 4px 0;
+      z-index: 100;
+    }
+
+    .mobile-nav-list {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+    }
+
+    .mobile-nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 4px 16px;
+      color: var(--text-weak);
+      text-decoration: none;
+      font-size: 11px;
+      transition: color var(--transition-fast);
+    }
+
+    .mobile-nav-item.active,
+    .mobile-nav-item:hover {
+      color: var(--primary);
+    }
+
+    .mobile-nav-item svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    /* ===== 响应式适配 ===== */
+    @media (max-width: 1440px) {
+      .stats-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    @media (max-width: 1200px) {
+      .stats-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (max-width: 1024px) {
+      .stats-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+      }
+
+      .order-table th,
+      .order-table td {
+        padding: 12px;
+        font-size: 13px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .header {
+        padding: 16px;
+      }
+
+      .header-left .title {
+        font-size: 18px;
+      }
+
+      .btn span {
+        display: none;
+      }
+
+      .btn {
+        padding: 10px;
+      }
+
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
+
+      .stat-card {
+        padding: 16px;
+      }
+
+      .stat-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 20px;
+      }
+
+      .stat-value {
+        font-size: 20px;
+      }
+
+      .order-section-header {
+        padding: 16px;
+      }
+
+      .order-table th,
+      .order-table td {
+        padding: 12px 8px;
+        font-size: 12px;
+      }
+
+      .order-no {
+        font-size: 11px;
+      }
+
+      .action-btn {
+        padding: 6px 10px;
+        font-size: 11px;
+      }
+
+      .status-tag {
+        padding: 4px 8px;
+        font-size: 11px;
+      }
+
+      .mobile-nav {
+        display: block;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .page-container {
+        padding: var(--space-md);
+      }
+
+      .header {
+        padding: var(--space-md);
+      }
+
+      .header-left .title {
+        font-size: 16px;
+      }
+
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+
+      .stat-card {
+        padding: 12px;
+      }
+
+      .order-table {
+        font-size: 12px;
+      }
+
+      .order-table th,
+      .order-table td {
+        padding: 10px 6px;
+      }
+
+      .order-no {
+        font-size: 10px;
+      }
+
+      .dish-name {
+        font-size: 13px;
+      }
+
+      .order-price {
+        font-size: 14px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .page-container {
+        padding: var(--space-sm);
+      }
+
+      .header {
+        padding: var(--space-sm);
+      }
+
+      .header-left .title {
+        font-size: 15px;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .stat-card {
+        padding: 12px;
+      }
+
+      .stat-icon {
+        width: 36px;
+        height: 36px;
+        font-size: 18px;
+      }
+
+      .stat-value {
+        font-size: 18px;
+      }
+
+      .stat-label {
+        font-size: 12px;
+      }
+
+      .order-section-header {
+        padding: 12px;
+      }
+
+      .section-title {
+        font-size: 16px;
+      }
+
+      .order-table th,
+      .order-table td {
+        padding: 8px 4px;
+        font-size: 11px;
+      }
+
+      .order-no {
+        font-size: 9px;
+      }
+
+      .action-btn {
+        padding: 4px 8px;
+        font-size: 10px;
+      }
+
+      .status-tag {
+        padding: 3px 6px;
+        font-size: 10px;
+      }
+    }
+
+    /* ===== 动画 ===== */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-in {
+      animation: fadeInUp 0.5s ease forwards;
+    }
+
+    .animate-delay-1 { animation-delay: 0.1s; }
+    .animate-delay-2 { animation-delay: 0.2s; }
+    .animate-delay-3 { animation-delay: 0.3s; }
+  </style>
+</head>
+<body>
+  <div class="page-container">
+    <!-- 顶部导航 -->
+    <header class="header animate-in">
+      <div class="header-left">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+        </div>
+        <div class="title">我的订单</div>
+      </div>
+      <div class="header-right">
+        <a href="{{ url_for('user.home') }}" class="btn btn-secondary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+          </svg>
+          <span>返回首页</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- 统计卡片 -->
+    <div class="stats-grid animate-in animate-delay-1">
+      <div class="stat-card">
+        <div class="stat-icon primary">📋</div>
+        <div class="stat-content">
+          <div class="stat-label">总订单数</div>
+          <div class="stat-value">{{ total_orders or orders|length }}</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon success">✅</div>
+        <div class="stat-content">
+          <div class="stat-label">已完成</div>
+          <div class="stat-value">{{ completed_count or 0 }}</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon warning">⏳</div>
+        <div class="stat-content">
+          <div class="stat-label">待确认</div>
+          <div class="stat-value">{{ pending_count or 0 }}</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon primary">💰</div>
+        <div class="stat-content">
+          <div class="stat-label">累计消费</div>
+          <div class="stat-value danger">{{ "%.0f"|format(total_amount) }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 订单列表 -->
+    <section class="order-section animate-in animate-delay-2">
+      <div class="order-section-header">
+        <div class="section-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--primary);">
+            <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+          订单记录
+          <span class="order-count">(共 {{ orders|length }} 条)</span>
+        </div>
+      </div>
+
+      {% if orders %}
+      <div class="order-table-wrapper">
+        <table class="order-table">
+          <thead>
+            <tr>
+              <th>订单编号</th>
+              <th>菜品名称</th>
+              <th>金额</th>
+              <th>下单时间</th>
+              <th>状态</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for order in orders %}
+            <tr>
+              <td><span class="order-no">{{ order.order_no }}</span></td>
+              <td><span class="dish-name">{{ order.dish_name }}</span></td>
+              <td><span class="price">{{ "%.2f"|format(order.price) }}</span></td>
+              <td><span class="time">{{ order.create_time }}</span></td>
+              <td>
+                {% if order.status == 'pending' %}
+                <span class="status-tag status-pending">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                  </svg>
+                  待确认
+                </span>
+                {% elif order.status == 'completed' %}
+                <span class="status-tag status-completed">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                  已完成
+                </span>
+                {% else %}
+                <span class="status-tag status-cancelled">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                  </svg>
+                  已取消
+                </span>
+                {% endif %}
+              </td>
+              <td>
+                {% if order.status == 'pending' %}
+                <a href="{{ url_for('user.cancel_order', order_no=order.order_no) }}" class="action-btn" onclick="return confirm('确定取消该订单吗？')">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                  </svg>
+                  取消
+                </a>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 分页 -->
+      {% if total_pages > 1 %}
+      <div class="pagination">
+        {% if page > 1 %}
+        <a href="{{ url_for('user.orders', page=page-1) }}" class="page-link">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </a>
+        {% endif %}
+        {% for p in range(1, total_pages+1) %}
+          {% if p == page %}
+          <span class="page-item active"><span class="page-link">{{ p }}</span></span>
+          {% else %}
+          <a href="{{ url_for('user.orders', page=p) }}" class="page-link">{{ p }}</a>
+          {% endif %}
+        {% endfor %}
+        {% if page < total_pages %}
+        <a href="{{ url_for('user.orders', page=page+1) }}" class="page-link">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </a>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      {% else %}
+      <!-- 空状态 -->
+      <div class="empty-state">
+        <div class="empty-icon">📋</div>
+        <div class="empty-title">暂无订单记录</div>
+        <div class="empty-desc">您还没有预订任何早餐，快去选餐吧~</div>
+        <a href="{{ url_for('user.book') }}" class="btn-primary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 8h1a4 4 0 0 1 0 8h-1"></path>
+            <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path>
+          </svg>
+          去预订早餐
+        </a>
+      </div>
+      {% endif %}
+    </section>
+  </div>
+
+  <!-- 移动端底部导航 -->
+  <nav class="mobile-nav">
+    <div class="mobile-nav-list">
+      <a href="{{ url_for('user.home') }}" class="mobile-nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+          <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        </svg>
+        首页
+      </a>
+      <a href="{{ url_for('user.book') }}" class="mobile-nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 8h1a4 4 0 0 1 0 8h-1"></path>
+          <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path>
+        </svg>
+        预订
+      </a>
+      <a href="{{ url_for('user.orders') }}" class="mobile-nav-item active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+        订单
+      </a>
+      <a href="{{ url_for('user.change_password') }}" class="mobile-nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+        我的
+      </a>
+    </div>
+  </nav>
+
+  <script>
+    // 页面加载动画
+    document.addEventListener('DOMContentLoaded', function() {
+      const animatedElements = document.querySelectorAll('.animate-in');
+      animatedElements.forEach((el, index) => {
+        el.style.opacity = '0';
+        setTimeout(() => {
+          el.style.opacity = '1';
+        }, index * 100);
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>预订提示 - 早餐预定系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        /* 页面容器 */
+        .not-bookable-container {
+            min-height: 100vh;
+            background: var(--bg-page);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        /* 提示卡片 */
+        .not-bookable-card {
+            background: var(--bg-white);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-card);
+            padding: 48px 32px;
+            text-align: center;
+            max-width: 520px;
+            width: 100%;
+            border: 1px solid var(--border-light);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 卡片装饰 */
+        .not-bookable-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--warning);
+        }
+
+        /* 时钟图标 */
+        .clock-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--warning-light);
+            border-radius: 50%;
+            position: relative;
+        }
+
+        .clock-icon svg {
+            width: 48px;
+            height: 48px;
+            color: var(--warning);
+            animation: rotate 60s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* 标题和描述 */
+        .not-bookable-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 16px;
+        }
+
+        .booking-time {
+            font-size: 16px;
+            color: var(--text-normal);
+            margin-bottom: 24px;
+            line-height: 1.5;
+        }
+
+        /* 倒计时区域 */
+        .countdown-section {
+            background: linear-gradient(135deg, var(--warning-light) 0%, #FFF7E6 100%);
+            border-radius: var(--radius-lg);
+            padding: 28px 24px;
+            margin-bottom: 24px;
+            border: 1px solid rgba(255, 125, 0, 0.15);
+            box-shadow: 0 2px 8px rgba(255, 125, 0, 0.08);
+        }
+
+        .countdown-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+        }
+
+        .countdown-icon {
+            width: 28px;
+            height: 28px;
+            color: var(--warning);
+            flex-shrink: 0;
+        }
+
+        .countdown-text {
+            font-size: 15px;
+            color: var(--text-main);
+            text-align: left;
+        }
+
+        .countdown-time {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .countdown-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 48px;
+            height: 40px;
+            padding: 0 12px;
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--warning);
+            background: white;
+            border-radius: var(--radius-md);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .countdown-label {
+            font-size: 14px;
+            color: var(--text-normal);
+            font-weight: 500;
+        }
+
+        /* 服务器时间 */
+        .server-time {
+            font-size: 14px;
+            color: var(--text-weak);
+            margin-bottom: 32px;
+        }
+
+        /* 按钮 */
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .btn-primary {
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all var(--transition);
+            text-decoration: none;
+            min-width: 160px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(22, 93, 255, 0.3);
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .not-bookable-container {
+                padding: 16px;
+            }
+
+            .not-bookable-card {
+                padding: 32px 24px;
+            }
+
+            .clock-icon {
+                width: 64px;
+                height: 64px;
+                margin-bottom: 24px;
+            }
+
+            .clock-icon svg {
+                width: 36px;
+                height: 36px;
+            }
+
+            .not-bookable-title {
+                font-size: 20px;
+            }
+
+            .countdown-number {
+                font-size: 24px;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .btn-primary {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .not-bookable-card {
+                padding: 24px 16px;
+            }
+
+            .clock-icon {
+                width: 56px;
+                height: 56px;
+            }
+
+            .clock-icon svg {
+                width: 32px;
+                height: 32px;
+            }
+
+            .not-bookable-title {
+                font-size: 18px;
+            }
+
+            .booking-time {
+                font-size: 14px;
+            }
+
+            .countdown-section {
+                padding: 16px 12px;
+            }
+
+            .countdown-content {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .countdown-text {
+                text-align: center;
+            }
+
+            .countdown-number {
+                min-width: 36px;
+                height: 32px;
+                font-size: 20px;
+                padding: 0 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="not-bookable-container">
+        <div class="not-bookable-card">
+            <div class="clock-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+            </div>
+
+            <h2 class="not-bookable-title">当前不在可预订时段内</h2>
+            <p class="booking-time">预订时间：{{ start_time }} - {{ end_time }}</p>
+
+            <div class="countdown-section">
+                <div class="countdown-content">
+                    <svg class="countdown-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    <div class="countdown-text">
+                        距离下次开放预订还剩
+                        <div class="countdown-time">
+                            <span class="countdown-number">{{ hours }}</span>
+                            <span class="countdown-label">小时</span>
+                            <span class="countdown-number">{{ minutes }}</span>
+                            <span class="countdown-label">分钟</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <p class="server-time">服务器时间：{{ now.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+
+            <div class="action-buttons">
+                <a href="{{ url_for('user.home') }}" class="btn-primary">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                        <polyline points="12 19 5 12 12 5"></polyline>
+                    </svg>
+                    返回首页
+                </a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

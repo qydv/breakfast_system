@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>账户充值 - 早餐预定系统</title>
+  <style>
+    :root {
+      --primary: #165DFF;
+      --primary-light: #E8F3FF;
+      --primary-gradient: linear-gradient(135deg, #165DFF 0%, #4080FF 100%);
+      --primary-hover: #0E4FD1;
+      --success: #00B42A;
+      --success-light: #E8FFEA;
+      --warning: #FF7D00;
+      --warning-light: #FFF7E8;
+      --danger: #F53F3F;
+      --danger-light: #FFF2F2;
+      --text-main: #1D2129;
+      --text-normal: #4E5969;
+      --text-weak: #86909C;
+      --text-white: #FFFFFF;
+      --border: #E5E6EB;
+      --border-light: #F2F3F5;
+      --bg-white: #FFFFFF;
+      --bg-page: #F7F8FA;
+      --bg-card: #FAFBFC;
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+      --radius-full: 9999px;
+      --shadow-sm: 0 2px 8px rgba(0,0,0,0.04);
+      --shadow-md: 0 4px 16px rgba(0,0,0,0.08);
+      --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+      --shadow-primary: 0 4px 16px rgba(22,93,255,0.25);
+      --space-xs: 4px;
+      --space-sm: 8px;
+      --space-md: 16px;
+      --space-lg: 24px;
+      --space-xl: 32px;
+      --transition-fast: 0.15s ease;
+      --transition-normal: 0.25s ease;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background: var(--bg-page);
+      color: var(--text-normal);
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+      padding: var(--space-lg);
+    }
+
+    .page-container {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+
+    .back-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-md);
+      background: var(--bg-white);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      text-decoration: none;
+      color: var(--text-normal);
+    }
+
+    .back-btn:hover {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .page-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .balance-card {
+      background: var(--primary-gradient);
+      border-radius: var(--radius-lg);
+      padding: var(--space-xl);
+      color: white;
+      margin-bottom: var(--space-lg);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .balance-card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
+    }
+
+    .balance-label {
+      font-size: 14px;
+      opacity: 0.9;
+      margin-bottom: var(--space-sm);
+    }
+
+    .balance-amount {
+      font-size: 36px;
+      font-weight: 700;
+    }
+
+    .balance-amount::before {
+      content: '¥';
+      font-size: 20px;
+      margin-right: 4px;
+    }
+
+    .card {
+      background: var(--bg-white);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      margin-bottom: var(--space-lg);
+    }
+
+    .card-header {
+      padding: var(--space-md) var(--space-lg);
+      border-bottom: 1px solid var(--border-light);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .card-body {
+      padding: var(--space-lg);
+    }
+
+    .amount-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-sm);
+      margin-bottom: var(--space-lg);
+    }
+
+    .amount-option {
+      padding: var(--space-md);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      text-align: center;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      background: var(--bg-card);
+    }
+
+    .amount-option:hover {
+      border-color: var(--primary-light);
+      background: var(--primary-light);
+    }
+
+    .amount-option.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .amount-value {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .amount-value::before {
+      content: '¥';
+      font-size: 14px;
+      margin-right: 2px;
+    }
+
+    .custom-amount {
+      margin-bottom: var(--space-lg);
+    }
+
+    .custom-amount label {
+      display: block;
+      font-size: 14px;
+      color: var(--text-normal);
+      margin-bottom: var(--space-sm);
+    }
+
+    .amount-input-wrapper {
+      position: relative;
+    }
+
+    .amount-input-wrapper::before {
+      content: '¥';
+      position: absolute;
+      left: var(--space-md);
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-weak);
+    }
+
+    .amount-input {
+      width: 100%;
+      padding: var(--space-md) var(--space-md) var(--space-md) 36px;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-main);
+      transition: all var(--transition-fast);
+      outline: none;
+    }
+
+    .amount-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-light);
+    }
+
+    .payment-methods {
+      margin-bottom: var(--space-lg);
+    }
+
+    .payment-methods label {
+      display: block;
+      font-size: 14px;
+      color: var(--text-normal);
+      margin-bottom: var(--space-sm);
+    }
+
+    .method-list {
+      display: flex;
+      gap: var(--space-md);
+    }
+
+    .method-option {
+      flex: 1;
+      padding: var(--space-md);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .method-option:hover {
+      border-color: var(--primary-light);
+    }
+
+    .method-option.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .method-option input {
+      display: none;
+    }
+
+    .method-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .method-icon.alipay {
+      background: #1677FF;
+      color: white;
+    }
+
+    .method-icon.wechat {
+      background: #07C160;
+      color: white;
+    }
+
+    .method-name {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-main);
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: var(--space-md);
+      background: var(--primary-gradient);
+      color: white;
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      box-shadow: var(--shadow-primary);
+    }
+
+    .submit-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(22,93,255,0.35);
+    }
+
+    .submit-btn:active {
+      transform: translateY(0);
+    }
+
+    .message {
+      padding: var(--space-md);
+      border-radius: var(--radius-md);
+      margin-bottom: var(--space-lg);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .message.success {
+      background: var(--success-light);
+      color: var(--success);
+    }
+
+    .message.error {
+      background: var(--danger-light);
+      color: var(--danger);
+    }
+
+    .tips {
+      padding: var(--space-md);
+      background: var(--warning-light);
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      color: var(--warning);
+      line-height: 1.6;
+    }
+
+    .tips-title {
+      font-weight: 600;
+      margin-bottom: var(--space-xs);
+    }
+
+    /* 支付确认弹窗 */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+    }
+
+    .modal-content {
+      background: var(--bg-white);
+      border-radius: var(--radius-lg);
+      width: 90%;
+      max-width: 400px;
+      overflow: hidden;
+      animation: modalIn 0.3s ease;
+    }
+
+    @keyframes modalIn {
+      from {
+        opacity: 0;
+        transform: scale(0.9);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .modal-header {
+      padding: var(--space-lg);
+      text-align: center;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .modal-icon {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto var(--space-md);
+      background: var(--primary-light);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .modal-body {
+      padding: var(--space-lg);
+    }
+
+    .confirm-info {
+      background: var(--bg-card);
+      border-radius: var(--radius-md);
+      padding: var(--space-md);
+    }
+
+    .confirm-row {
+      display: flex;
+      justify-content: space-between;
+      padding: var(--space-sm) 0;
+      border-bottom: 1px dashed var(--border-light);
+    }
+
+    .confirm-row:last-child {
+      border-bottom: none;
+    }
+
+    .confirm-label {
+      color: var(--text-weak);
+    }
+
+    .confirm-value {
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .confirm-value.amount {
+      font-size: 24px;
+      color: var(--danger);
+    }
+
+    .confirm-value.amount::before {
+      content: '¥';
+      font-size: 16px;
+    }
+
+    .modal-footer {
+      padding: var(--space-md) var(--space-lg) var(--space-lg);
+      display: flex;
+      gap: var(--space-md);
+    }
+
+    .modal-btn {
+      flex: 1;
+      padding: var(--space-md);
+      border-radius: var(--radius-md);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all var(--transition-fast);
+    }
+
+    .modal-btn.cancel {
+      background: var(--bg-card);
+      color: var(--text-normal);
+      border: 1px solid var(--border);
+    }
+
+    .modal-btn.cancel:hover {
+      background: var(--border-light);
+    }
+
+    .modal-btn.confirm {
+      background: var(--primary-gradient);
+      color: white;
+      box-shadow: var(--shadow-primary);
+    }
+
+    .modal-btn.confirm:hover {
+      transform: translateY(-2px);
+    }
+
+    @media (max-width: 1440px) {
+      .amount-grid {
+        grid-template-columns: repeat(6, 1fr);
+      }
+    }
+
+    @media (max-width: 1200px) {
+      .amount-grid {
+        grid-template-columns: repeat(5, 1fr);
+      }
+    }
+
+    @media (max-width: 1024px) {
+      .amount-grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: var(--space-md);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .amount-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: var(--space-md);
+      }
+
+      .amount-option {
+        padding: var(--space-md);
+      }
+
+      .amount-value {
+        font-size: 18px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: var(--space-lg);
+      }
+
+      .balance-amount {
+        font-size: 32px;
+      }
+
+      .amount-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: var(--space-sm);
+      }
+
+      .amount-option {
+        padding: var(--space-sm);
+      }
+
+      .amount-value {
+        font-size: 16px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: var(--space-md);
+      }
+
+      .balance-amount {
+        font-size: 28px;
+      }
+
+      .amount-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: var(--space-xs);
+      }
+
+      .amount-option {
+        padding: var(--space-sm);
+      }
+
+      .amount-value {
+        font-size: 16px;
+      }
+
+      .method-list {
+        flex-direction: column;
+      }
+    }
+
+    @media (max-width: 360px) {
+      body {
+        padding: var(--space-sm);
+      }
+
+      .balance-amount {
+        font-size: 24px;
+      }
+
+      .amount-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: var(--space-xs);
+      }
+
+      .amount-option {
+        padding: var(--space-sm);
+      }
+
+      .amount-value {
+        font-size: 14px;
+      }
+
+      .method-item {
+        font-size: 13px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-container">
+    <div class="page-header">
+      <a href="{{ url_for('user.home') }}" class="back-btn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+      </a>
+      <h1 class="page-title">账户充值</h1>
+    </div>
+
+    {% if msg %}
+    <div class="message {{ msg_type }}">
+      {% if msg_type == 'success' %}
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+        <polyline points="22 4 12 14.01 9 11.01"/>
+      </svg>
+      {% else %}
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="8" x2="12" y2="12"/>
+        <line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+      {% endif %}
+      <span>{{ msg }}</span>
+    </div>
+    {% endif %}
+
+    <div class="balance-card">
+      <div class="balance-label">当前余额</div>
+      <div class="balance-amount">{{ "%.2f"|format(balance) }}</div>
+    </div>
+
+    <form method="POST" action="{{ url_for('user.recharge') }}" id="rechargeForm">
+      <div class="card">
+        <div class="card-header">选择充值金额</div>
+        <div class="card-body">
+          <div class="amount-grid">
+            {% for amount in amount_options %}
+            <div class="amount-option" data-amount="{{ amount }}" onclick="selectAmount({{ amount }})">
+              <div class="amount-value">{{ amount }}</div>
+            </div>
+            {% endfor %}
+          </div>
+
+          <div class="custom-amount">
+            <label>自定义金额</label>
+            <div class="amount-input-wrapper">
+              <input type="number" class="amount-input" name="amount" id="amountInput" 
+                     placeholder="请输入充值金额" min="1" max="10000" step="0.01">
+            </div>
+          </div>
+
+          <div class="payment-methods">
+            <label>支付方式</label>
+            <div class="method-list">
+              <label class="method-option selected">
+                <input type="radio" name="payment_method" value="alipay" checked>
+                <div class="method-icon alipay">支</div>
+                <span class="method-name">支付宝</span>
+              </label>
+              <label class="method-option">
+                <input type="radio" name="payment_method" value="wechat">
+                <div class="method-icon wechat">微</div>
+                <span class="method-name">微信支付</span>
+              </label>
+            </div>
+          </div>
+
+          <button type="submit" class="submit-btn">立即充值</button>
+        </div>
+      </div>
+    </form>
+
+    <div class="tips">
+      <div class="tips-title">温馨提示</div>
+      <div>1. 单次充值金额限制：1元 - 10000元</div>
+      <div>2. 充值成功后，余额将立即到账</div>
+      <div>3. 如有问题请联系管理员处理</div>
+    </div>
+  </div>
+
+  <!-- 支付确认弹窗 -->
+  <div class="modal-overlay" id="confirmModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-icon">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+            <line x1="1" y1="10" x2="23" y2="10"></line>
+          </svg>
+        </div>
+        <div class="modal-title">确认支付</div>
+      </div>
+      <div class="modal-body">
+        <div class="confirm-info">
+          <div class="confirm-row">
+            <span class="confirm-label">支付金额</span>
+            <span class="confirm-value amount" id="confirmAmount">0.00</span>
+          </div>
+          <div class="confirm-row">
+            <span class="confirm-label">支付方式</span>
+            <span class="confirm-value" id="confirmMethod">支付宝</span>
+          </div>
+          <div class="confirm-row">
+            <span class="confirm-label">当前余额</span>
+            <span class="confirm-value">¥{{ "%.2f"|format(balance) }}</span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="modal-btn cancel" onclick="closeModal()">取消</button>
+        <button class="modal-btn confirm" onclick="confirmPay()">确认支付</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let selectedAmount = 0;
+    let selectedMethod = 'alipay';
+
+    // 选择预设金额
+    function selectAmount(amount) {
+      document.querySelectorAll('.amount-option').forEach(el => {
+        el.classList.remove('selected');
+      });
+      event.currentTarget.classList.add('selected');
+      document.getElementById('amountInput').value = amount;
+      selectedAmount = amount;
+    }
+
+    // 支付方式选择
+    document.querySelectorAll('.method-option').forEach(option => {
+      option.addEventListener('click', function() {
+        document.querySelectorAll('.method-option').forEach(el => {
+          el.classList.remove('selected');
+        });
+        this.classList.add('selected');
+        selectedMethod = this.querySelector('input').value;
+      });
+    });
+
+    // 金额输入时取消预设选中
+    document.getElementById('amountInput').addEventListener('input', function() {
+      document.querySelectorAll('.amount-option').forEach(el => {
+        el.classList.remove('selected');
+      });
+      selectedAmount = parseFloat(this.value) || 0;
+    });
+
+    // 打开确认弹窗
+    function openModal(amount, method) {
+      document.getElementById('confirmAmount').textContent = amount.toFixed(2);
+      document.getElementById('confirmMethod').textContent = method === 'alipay' ? '支付宝' : '微信支付';
+      document.getElementById('confirmModal').classList.add('show');
+    }
+
+    // 关闭确认弹窗
+    function closeModal() {
+      document.getElementById('confirmModal').classList.remove('show');
+    }
+
+    // 确认支付
+    function confirmPay() {
+      document.getElementById('rechargeForm').submit();
+    }
+
+    // 表单提交验证 - 显示确认弹窗而不是直接提交
+    document.getElementById('rechargeForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const amount = parseFloat(document.getElementById('amountInput').value);
+      if (!amount || amount <= 0) {
+        alert('请输入有效的充值金额');
+        return false;
+      }
+      if (amount > 10000) {
+        alert('单次充值金额不能超过10000元');
+        return false;
+      }
+      
+      // 显示确认弹窗
+      openModal(amount, selectedMethod);
+      return false;
+    });
+
+    // 回车键触发确认
+    document.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        const modal = document.getElementById('confirmModal');
+        if (modal.classList.contains('show')) {
+          confirmPay();
+        } else {
+          document.getElementById('rechargeForm').dispatchEvent(new Event('submit'));
+        }
+      }
+    });
+
+    // ESC键关闭弹窗
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        closeModal();
+      }
+    });
+
+    // 点击遮罩关闭弹窗
+    document.getElementById('confirmModal').addEventListener('click', function(e) {
+      if (e.target === this) {
+        closeModal();
+      }
+    });
+  </script>
+</body>
+</html>

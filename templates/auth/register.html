@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>注册账号 - 早餐预定系统</title>
+  <style>
+    :root {
+      --primary: #165DFF;
+      --primary-light: #E8F3FF;
+      --primary-gradient: linear-gradient(135deg, #165DFF 0%, #4080FF 100%);
+      --success: #00B42A;
+      --danger: #F53F3F;
+      --warning: #FF7D00;
+      --text-main: #1D2129;
+      --text-normal: #4E5969;
+      --text-weak: #86909C;
+      --border: #E5E6EB;
+      --bg-white: #FFFFFF;
+      --bg-page: linear-gradient(135deg, #F0F7FF 0%, #E8F3FF 50%, #F5F0FF 100%);
+      --radius-card: 20px;
+      --radius-item: 12px;
+      --shadow-card: 0 20px 60px rgba(22, 93, 255, 0.15);
+    }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    body {
+      background: var(--bg-page);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      position: relative;
+      overflow-x: hidden;
+    }
+    /* 背景装饰 */
+    body::before {
+      content: '';
+      position: absolute;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(22, 93, 255, 0.08) 0%, transparent 70%);
+      top: -200px;
+      right: -200px;
+      border-radius: 50%;
+      animation: float 6s ease-in-out infinite;
+    }
+    body::after {
+      content: '';
+      position: absolute;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(0, 180, 42, 0.06) 0%, transparent 70%);
+      bottom: -100px;
+      left: -100px;
+      border-radius: 50%;
+      animation: float 8s ease-in-out infinite reverse;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-20px) scale(1.05); }
+    }
+    .register-container {
+      display: flex;
+      width: 100%;
+      max-width: 900px;
+      background: var(--bg-white);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      position: relative;
+      z-index: 1;
+    }
+    /* 左侧品牌区域 */
+    .brand-section {
+      flex: 1;
+      background: var(--primary-gradient);
+      padding: 60px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: white;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .brand-section::before {
+      content: '';
+      position: absolute;
+      width: 300px;
+      height: 300px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 50%;
+      top: -100px;
+      right: -100px;
+    }
+    .brand-section::after {
+      content: '';
+      position: absolute;
+      width: 200px;
+      height: 200px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 50%;
+      bottom: -50px;
+      left: -50px;
+    }
+    .brand-logo {
+      width: 80px;
+      height: 80px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 24px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    }
+    .brand-logo svg {
+      width: 48px;
+      height: 48px;
+      color: white;
+    }
+    .brand-title {
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    .brand-subtitle {
+      font-size: 16px;
+      opacity: 0.9;
+    }
+    /* 右侧注册表单 */
+    .register-card {
+      flex: 1;
+      padding: 32px 40px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .card-header {
+      margin-bottom: 16px;
+    }
+    .card-title {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+    .card-subtitle {
+      font-size: 14px;
+      color: var(--text-weak);
+    }
+    .gift-hint {
+      background: linear-gradient(135deg, #E8F3FF 0%, #F0F7FF 100%);
+      color: var(--primary);
+      padding: 10px 14px;
+      border-radius: var(--radius-item);
+      font-size: 14px;
+      text-align: center;
+      margin-bottom: 12px;
+      border: 1px solid rgba(22, 93, 255, 0.2);
+    }
+    .global-msg {
+      padding: 10px 14px;
+      border-radius: var(--radius-item);
+      margin-bottom: 12px;
+      font-size: 14px;
+      text-align: center;
+      display: none;
+    }
+    .msg-error {
+      background: #FFF2F2;
+      color: var(--danger);
+      border: 1px solid var(--danger);
+    }
+    .msg-success {
+      background: #E8FFEA;
+      color: var(--success);
+      border: 1px solid var(--success);
+    }
+    .form-group {
+      margin-bottom: 10px;
+      position: relative;
+    }
+    .form-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+    .input-wrapper {
+      position: relative;
+      transition: all 0.3s ease;
+    }
+    .input-wrapper:focus-within {
+      transform: translateY(-2px);
+    }
+    .input-icon {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 20px;
+      height: 20px;
+      color: var(--text-weak);
+      transition: all 0.3s ease;
+    }
+    .form-input {
+      width: 100%;
+      height: 52px;
+      padding: 0 16px 0 52px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-item);
+      font-size: 15px;
+      color: var(--text-main);
+      background: #FAFBFC;
+      transition: all 0.3s ease;
+      outline: none;
+    }
+    .form-input:hover {
+      border-color: #C9CDD4;
+      background: #FFFFFF;
+    }
+    .form-input:focus {
+      border-color: var(--primary);
+      background: #FFFFFF;
+      box-shadow: 0 0 0 4px rgba(22, 93, 255, 0.1);
+    }
+    .form-input:focus ~ .input-icon {
+      color: var(--primary);
+    }
+    .form-input.error {
+      border-color: var(--danger);
+    }
+    .form-input.success {
+      border-color: var(--success);
+    }
+    .error-tip {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--danger);
+      display: none;
+      padding-left: 4px;
+    }
+    .error-tip.show {
+      display: block;
+    }
+
+    /* 密码提示外层容器 - 默认隐藏 */
+    .pwd-hints-wrapper {
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-10px);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      margin-top: 0;
+      max-height: 0;
+      overflow: hidden;
+    }
+    .pwd-hints-wrapper.show {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+      margin-top: 12px;
+      max-height: 300px;
+    }
+
+    /* 密码规则提示 */
+    .pwd-rules-container {
+      padding: 16px;
+      background: #FAFBFC;
+      border-radius: var(--radius-item);
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+    .pwd-rules-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-normal);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pwd-rules-title svg {
+      width: 16px;
+      height: 16px;
+      color: var(--text-weak);
+    }
+    .pwd-rules {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .rule-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-weak);
+      transition: all 0.3s ease;
+    }
+    .rule-icon {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      flex-shrink: 0;
+      font-weight: 600;
+    }
+    .rule-icon.pending {
+      background: #F0F0F0;
+      color: var(--text-weak);
+      border: 1px dashed #C9CDD4;
+    }
+    .rule-icon.pass {
+      background: linear-gradient(135deg, #E8FFEA 0%, #D4F7D9 100%);
+      color: var(--success);
+      border: 1px solid var(--success);
+      box-shadow: 0 2px 8px rgba(0, 180, 42, 0.2);
+    }
+    .rule-icon.fail {
+      background: linear-gradient(135deg, #FFF2F2 0%, #FFE8E8 100%);
+      color: var(--danger);
+      border: 1px solid var(--danger);
+    }
+    .rule-text {
+      transition: all 0.3s ease;
+    }
+    .rule-item.pass .rule-text {
+      color: var(--success);
+      text-decoration: line-through;
+      opacity: 0.7;
+    }
+    .rule-item.fail .rule-text {
+      color: var(--text-normal);
+    }
+
+    /* 密码强度条 */
+    .pwd-strength {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+    .strength-label {
+      font-size: 12px;
+      color: var(--text-weak);
+      margin-bottom: 8px;
+    }
+    .strength-bar {
+      display: flex;
+      gap: 6px;
+      height: 4px;
+      margin-bottom: 8px;
+    }
+    .strength-segment {
+      flex: 1;
+      background: #E5E6EB;
+      border-radius: 2px;
+      transition: all 0.3s ease;
+    }
+    .strength-segment.weak { background: var(--danger); }
+    .strength-segment.medium { background: var(--warning); }
+    .strength-segment.strong { background: var(--success); }
+    .strength-text {
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .strength-text.weak { color: var(--danger); }
+    .strength-text.medium { color: var(--warning); }
+    .strength-text.strong { color: var(--success); }
+
+    .btn-register {
+      width: 100%;
+      height: 52px;
+      background: var(--primary-gradient);
+      color: white;
+      border: none;
+      border-radius: var(--radius-item);
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-top: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-register::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: left 0.5s ease;
+    }
+    .btn-register:hover::before {
+      left: 100%;
+    }
+    .btn-register:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(22, 93, 255, 0.3);
+    }
+    .btn-register:active:not(:disabled) {
+      transform: translateY(0);
+    }
+    .btn-register:disabled {
+      background: #C9CDD4;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+    .btn-register.loading {
+      color: transparent;
+    }
+    .btn-register.loading::after {
+      content: '';
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      top: 50%;
+      left: 50%;
+      margin-left: -10px;
+      margin-top: -10px;
+      border: 2px solid #ffffff;
+      border-radius: 50%;
+      border-top-color: transparent;
+      animation: spinner 0.8s linear infinite;
+    }
+    @keyframes spinner {
+      to { transform: rotate(360deg); }
+    }
+    .login-section {
+      text-align: center;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .login-text {
+      font-size: 14px;
+      color: var(--text-weak);
+    }
+    .login-link {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+      margin-left: 4px;
+      transition: all 0.2s ease;
+    }
+    .login-link:hover {
+      text-decoration: underline;
+    }
+
+    /* 响应式 */
+    @media (max-width: 768px) {
+      body {
+        overflow-x: hidden;
+      }
+      .register-container {
+        flex-direction: column;
+        max-width: 100%;
+        width: 100%;
+        overflow: visible;
+      }
+      .brand-section {
+        padding: 32px 24px;
+        min-height: 160px;
+      }
+      .brand-title {
+        font-size: 24px;
+      }
+      .register-card {
+        padding: 24px;
+        max-height: none;
+      }
+      .card-title {
+        font-size: 24px;
+      }
+      .pwd-rules {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 360px) {
+      body {
+        padding: 8px;
+      }
+      .register-container {
+        width: 100%;
+        overflow: visible;
+      }
+      .brand-section {
+        padding: 24px 16px;
+        min-height: 140px;
+      }
+      .brand-title {
+        font-size: 20px;
+      }
+      .brand-subtitle {
+        font-size: 13px;
+      }
+      .register-card {
+        padding: 20px 16px;
+      }
+      .card-title {
+        font-size: 20px;
+      }
+      .card-subtitle {
+        font-size: 13px;
+      }
+      .form-group {
+        margin-bottom: 10px;
+      }
+      .form-label {
+        font-size: 13px;
+        margin-bottom: 6px;
+      }
+      .form-input {
+        height: 44px;
+        padding: 0 14px 0 46px;
+        font-size: 14px;
+      }
+      .input-icon {
+        left: 14px;
+        width: 18px;
+        height: 18px;
+      }
+      .pwd-rules {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      .pwd-rule {
+        font-size: 12px;
+        padding: 8px 12px;
+      }
+      .btn-register {
+        height: 44px;
+        font-size: 14px;
+      }
+      .login-section {
+        margin-top: 16px;
+        padding-top: 16px;
+      }
+      .login-text {
+        font-size: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="register-container">
+    <!-- 左侧品牌区域 -->
+    <div class="brand-section">
+      <div class="brand-logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+          <circle cx="8.5" cy="7" r="4"></circle>
+          <line x1="20" y1="8" x2="20" y2="14"></line>
+          <line x1="23" y1="11" x2="17" y2="11"></line>
+        </svg>
+      </div>
+      <h1 class="brand-title">创建账户</h1>
+      <p class="brand-subtitle">加入我们，开启便捷早餐预订</p>
+    </div>
+
+    <!-- 右侧注册表单 -->
+    <div class="register-card">
+      <div class="card-header">
+        <h1 class="card-title">注册账号</h1>
+        <p class="card-subtitle">填写以下信息完成注册</p>
+      </div>
+
+      <div class="gift-hint" id="giftHint" style="display:none;">
+        🎁 注册即赠 <strong>¥{{ gift_amount }}</strong> 余额
+      </div>
+
+      <div class="global-msg" id="globalMsg"></div>
+
+      <form id="registerForm">
+        <div class="form-group">
+          <label class="form-label">用户名</label>
+          <div class="input-wrapper">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            <input type="text" name="username" id="username" class="form-input" placeholder="请输入用户名" required>
+          </div>
+          <div class="error-tip" id="usernameTip">用户名不能为空</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">密码</label>
+          <div class="input-wrapper">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <input type="password" name="password" id="password" class="form-input" placeholder="请输入密码" required>
+          </div>
+
+          <!-- 密码规则提示 - 始终显示 -->
+          <!-- 密码提示容器 - 默认隐藏，输入时显示 -->
+          <div class="pwd-hints-wrapper" id="pwdHintsWrapper">
+            <div class="pwd-rules-container">
+              <div class="pwd-rules-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                </svg>
+                密码要求
+              </div>
+              <div class="pwd-rules" id="pwdRules">
+                <div class="rule-item" id="rule-length">
+                  <span class="rule-icon pending" id="lengthIcon">○</span>
+                  <span class="rule-text">长度至少 {{ rules.min_len }} 位</span>
+                </div>
+                {% if rules.require_upper %}
+                <div class="rule-item" id="rule-upper">
+                  <span class="rule-icon pending" id="upperIcon">○</span>
+                  <span class="rule-text">包含大写字母</span>
+                </div>
+                {% endif %}
+                {% if rules.require_lower %}
+                <div class="rule-item" id="rule-lower">
+                  <span class="rule-icon pending" id="lowerIcon">○</span>
+                  <span class="rule-text">包含小写字母</span>
+                </div>
+                {% endif %}
+                {% if rules.require_digit %}
+                <div class="rule-item" id="rule-digit">
+                  <span class="rule-icon pending" id="digitIcon">○</span>
+                  <span class="rule-text">包含数字</span>
+                </div>
+                {% endif %}
+              </div>
+
+              <!-- 密码强度 -->
+              <div class="pwd-strength" id="pwdStrength" style="display: none;">
+                <div class="strength-label">密码强度</div>
+                <div class="strength-bar">
+                  <div class="strength-segment" id="strength1"></div>
+                  <div class="strength-segment" id="strength2"></div>
+                  <div class="strength-segment" id="strength3"></div>
+                </div>
+                <div class="strength-text" id="strengthText">请输入密码</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">确认密码</label>
+          <div class="input-wrapper">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <input type="password" name="confirm_pwd" id="confirmPwd" class="form-input" placeholder="请再次输入密码" required>
+          </div>
+          <div class="error-tip" id="confirmPwdTip">两次密码不一致</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">真实姓名</label>
+          <div class="input-wrapper">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+            </svg>
+            <input type="text" name="realname" id="realName" class="form-input" placeholder="请输入真实姓名" required>
+          </div>
+          <div class="error-tip" id="realNameTip">真实姓名不能为空</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">手机号码</label>
+          <div class="input-wrapper">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+            </svg>
+            <input type="tel" name="phone" id="phone" class="form-input" placeholder="请输入手机号码" required>
+          </div>
+          <div class="error-tip" id="phoneTip">请输入正确的11位手机号码</div>
+        </div>
+
+        <button type="submit" id="registerBtn" class="btn-register" disabled>注册</button>
+      </form>
+
+      <div class="login-section">
+        <span class="login-text">已有账号？</span>
+        <a href="{{ url_for('auth.login') }}" class="login-link">立即登录</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 密码规则配置
+    const minLen = {{ rules.min_len }};
+    const requireUpper = {{ 'true' if rules.require_upper else 'false' }};
+    const requireLower = {{ 'true' if rules.require_lower else 'false' }};
+    const requireDigit = {{ 'true' if rules.require_digit else 'false' }};
+
+    const usernameInput = document.getElementById('username');
+    const passwordInput = document.getElementById('password');
+    const confirmPwdInput = document.getElementById('confirmPwd');
+    const realNameInput = document.getElementById('realName');
+    const phoneInput = document.getElementById('phone');
+    const registerBtn = document.getElementById('registerBtn');
+    const registerForm = document.getElementById('registerForm');
+    const pwdStrength = document.getElementById('pwdStrength');
+    const strengthText = document.getElementById('strengthText');
+    const pwdHintsWrapper = document.getElementById('pwdHintsWrapper');
+
+    // 输入事件监听
+    usernameInput.addEventListener('input', checkFormValidity);
+    passwordInput.addEventListener('input', () => {
+      checkFormValidity();
+      updatePasswordRules();
+      updatePasswordStrength();
+    });
+    confirmPwdInput.addEventListener('input', checkFormValidity);
+    realNameInput.addEventListener('input', checkFormValidity);
+    phoneInput.addEventListener('input', checkFormValidity);
+
+    usernameInput.addEventListener('blur', () => validateField('username'));
+    confirmPwdInput.addEventListener('blur', () => validateField('confirmPwd'));
+    realNameInput.addEventListener('blur', () => validateField('realName'));
+    phoneInput.addEventListener('blur', () => validateField('phone'));
+
+    // 密码输入框聚焦时显示提示
+    passwordInput.addEventListener('focus', () => {
+      pwdHintsWrapper.classList.add('show');
+    });
+
+    // 密码输入框失焦时隐藏提示（如果密码为空）
+    passwordInput.addEventListener('blur', () => {
+      if (!passwordInput.value) {
+        pwdHintsWrapper.classList.remove('show');
+      }
+    });
+
+    // 更新密码规则显示
+    function updatePasswordRules() {
+      const pwd = passwordInput.value;
+
+      // 长度规则
+      updateRuleItem('length', pwd.length >= minLen);
+      // 大写字母规则
+      if (requireUpper) updateRuleItem('upper', /[A-Z]/.test(pwd));
+      // 小写字母规则
+      if (requireLower) updateRuleItem('lower', /[a-z]/.test(pwd));
+      // 数字规则
+      if (requireDigit) updateRuleItem('digit', /\d/.test(pwd));
+    }
+
+    function updateRuleItem(ruleId, isValid) {
+      const ruleItem = document.getElementById('rule-' + ruleId);
+      const icon = document.getElementById(ruleId + 'Icon');
+      if (!ruleItem || !icon) return;
+
+      if (isValid) {
+        ruleItem.classList.remove('fail');
+        ruleItem.classList.add('pass');
+        icon.classList.remove('pending', 'fail');
+        icon.classList.add('pass');
+        icon.textContent = '✓';
+      } else {
+        ruleItem.classList.remove('pass');
+        ruleItem.classList.add('fail');
+        icon.classList.remove('pending', 'pass');
+        icon.classList.add('fail');
+        icon.textContent = '✘';
+      }
+    }
+
+    // 更新密码强度
+    function updatePasswordStrength() {
+      const pwd = passwordInput.value;
+
+      if (!pwd) {
+        pwdStrength.style.display = 'none';
+        return;
+      }
+
+      pwdStrength.style.display = 'block';
+
+      let satisfied = 0;
+      let total = 1;
+      if (pwd.length >= minLen) satisfied++;
+      if (requireUpper) {
+        total++;
+        if (/[A-Z]/.test(pwd)) satisfied++;
+      }
+      if (requireLower) {
+        total++;
+        if (/[a-z]/.test(pwd)) satisfied++;
+      }
+      if (requireDigit) {
+        total++;
+        if (/\d/.test(pwd)) satisfied++;
+      }
+
+      const segments = document.querySelectorAll('.strength-segment');
+      const ratio = satisfied / total;
+
+      segments.forEach((seg, idx) => {
+        seg.className = 'strength-segment';
+        if (ratio > 0) {
+          if (ratio <= 0.33 && idx === 0) seg.classList.add('weak');
+          else if (ratio <= 0.66 && idx < 2) seg.classList.add('medium');
+          else if (ratio > 0.66) seg.classList.add('strong');
+        }
+      });
+
+      strengthText.className = 'strength-text';
+      if (ratio <= 0.33) {
+        strengthText.classList.add('weak');
+        strengthText.textContent = '密码强度：弱';
+      } else if (ratio <= 0.66) {
+        strengthText.classList.add('medium');
+        strengthText.textContent = '密码强度：中';
+      } else {
+        strengthText.classList.add('strong');
+        strengthText.textContent = '密码强度：强';
+      }
+    }
+
+    function validateField(field) {
+      let isValid = true;
+      switch (field) {
+        case 'username':
+          if (!usernameInput.value.trim()) {
+            usernameInput.classList.add('error');
+            document.getElementById('usernameTip').classList.add('show');
+            isValid = false;
+          } else {
+            usernameInput.classList.remove('error');
+            document.getElementById('usernameTip').classList.remove('show');
+            usernameInput.classList.add('success');
+          }
+          break;
+        case 'confirmPwd':
+          if (confirmPwdInput.value !== passwordInput.value) {
+            confirmPwdInput.classList.add('error');
+            document.getElementById('confirmPwdTip').classList.add('show');
+            isValid = false;
+          } else {
+            confirmPwdInput.classList.remove('error');
+            document.getElementById('confirmPwdTip').classList.remove('show');
+            confirmPwdInput.classList.add('success');
+          }
+          break;
+        case 'realName':
+          if (!realNameInput.value.trim()) {
+            realNameInput.classList.add('error');
+            document.getElementById('realNameTip').classList.add('show');
+            isValid = false;
+          } else {
+            realNameInput.classList.remove('error');
+            document.getElementById('realNameTip').classList.remove('show');
+            realNameInput.classList.add('success');
+          }
+          break;
+        case 'phone':
+          const phoneReg = /^1[3-9]\d{9}$/;
+          if (!phoneReg.test(phoneInput.value)) {
+            phoneInput.classList.add('error');
+            document.getElementById('phoneTip').classList.add('show');
+            isValid = false;
+          } else {
+            phoneInput.classList.remove('error');
+            document.getElementById('phoneTip').classList.remove('show');
+            phoneInput.classList.add('success');
+          }
+          break;
+      }
+      return isValid;
+    }
+
+    function checkFormValidity() {
+      const pwd = passwordInput.value;
+      let pwdValid = pwd.length >= minLen;
+      if (requireUpper && !/[A-Z]/.test(pwd)) pwdValid = false;
+      if (requireLower && !/[a-z]/.test(pwd)) pwdValid = false;
+      if (requireDigit && !/\d/.test(pwd)) pwdValid = false;
+
+      const allValid = usernameInput.value.trim() &&
+                       pwdValid &&
+                       confirmPwdInput.value === pwd &&
+                       realNameInput.value.trim() &&
+                       /^1[3-9]\d{9}$/.test(phoneInput.value);
+
+      registerBtn.disabled = !allValid;
+    }
+
+    function showGlobalMsg(msg, type) {
+      const globalMsg = document.getElementById('globalMsg');
+      globalMsg.textContent = msg;
+      globalMsg.className = 'global-msg msg-' + type;
+      globalMsg.style.display = 'block';
+      setTimeout(() => {
+        globalMsg.style.display = 'none';
+      }, 3000);
+    }
+
+    registerForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      if (registerBtn.disabled) return;
+
+      const formData = {
+        username: usernameInput.value.trim(),
+        password: passwordInput.value,
+        confirm_pwd: confirmPwdInput.value,
+        realname: realNameInput.value.trim(),
+        phone: phoneInput.value.trim()
+      };
+
+      registerBtn.classList.add('loading');
+      registerBtn.disabled = true;
+
+      fetch('/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams(formData)
+      })
+      .then(response => {
+        if (response.redirected) {
+          showGlobalMsg('注册成功！正在跳转...', 'success');
+          setTimeout(() => { location.href = response.url; }, 500);
+        } else {
+          return response.text().then(html => {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+            const msgEl = doc.querySelector('.global-msg');
+            if (msgEl && msgEl.textContent) {
+              showGlobalMsg(msgEl.textContent, 'error');
+            } else {
+              showGlobalMsg('注册失败，请重试', 'error');
+            }
+            registerBtn.classList.remove('loading');
+            registerBtn.disabled = false;
+          });
+        }
+      })
+      .catch(err => {
+        showGlobalMsg('网络异常，请稍后重试', 'error');
+        registerBtn.classList.remove('loading');
+        registerBtn.disabled = false;
+      });
+    });
+
+    // 初始化显示密码规则
+    updatePasswordRules();
+  </script>
+</body>
+</html>

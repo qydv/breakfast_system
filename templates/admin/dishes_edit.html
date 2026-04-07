@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>编辑菜品 - 早餐系统管理</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        /* ==================== 页面容器样式 ==================== */
+        .container {
+            padding: 24px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        /* ==================== 页面头部样式 ==================== */
+        .page-header {
+            margin-bottom: 24px;
+        }
+        .page-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 8px;
+        }
+        .page-desc {
+            font-size: 14px;
+            color: var(--text-weak);
+        }
+        
+        /* ==================== 卡片容器样式 ==================== */
+        .card {
+            background: var(--bg-white);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-card);
+            padding: 32px;
+        }
+        
+        /* ==================== 表单样式 ==================== */
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-main);
+            margin-bottom: 8px;
+        }
+        .form-input {
+            width: 100%;
+            height: 48px;
+            padding: 0 16px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            color: var(--text-main);
+            background: var(--bg-card);
+            transition: all var(--transition);
+            outline: none;
+        }
+        /* 输入框聚焦状态 */
+        .form-input:focus {
+            border-color: var(--primary);
+            background: var(--bg-white);
+            box-shadow: 0 0 0 4px rgba(22, 93, 255, 0.1);
+        }
+        /* 表单提示文字 */
+        .form-hint {
+            font-size: 12px;
+            color: var(--text-weak);
+            margin-top: 6px;
+        }
+        
+        /* ==================== 按钮样式 ==================== */
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+        .btn {
+            flex: 1;
+            height: 48px;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        /* 主要按钮样式 */
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        .btn-primary:hover {
+            background: var(--primary-deep);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(22, 93, 255, 0.2);
+        }
+        /* 次要按钮样式 */
+        .btn-secondary {
+            background: var(--bg-page);
+            color: var(--text-normal);
+            border: 1px solid var(--border);
+        }
+        .btn-secondary:hover {
+            background: var(--bg-hover);
+        }
+        
+        /* ==================== 消息提示样式 ==================== */
+        .msg {
+            padding: 12px 16px;
+            border-radius: var(--radius-md);
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        /* 成功消息 */
+        .msg-success {
+            background: #E6FFEB;
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+        /* 错误消息 */
+        .msg-error {
+            background: #FFF2F2;
+            color: var(--danger);
+            border: 1px solid var(--danger);
+        }
+        
+        /* ==================== 菜品信息卡片样式 ==================== */
+        .dish-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px;
+            background: var(--bg-page);
+            border-radius: var(--radius-md);
+            margin-bottom: 24px;
+        }
+        /* 菜品图标 */
+        .dish-info-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--primary-light);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+        }
+        /* 菜品文字信息 */
+        .dish-info-text h4 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 4px;
+        }
+        .dish-info-text p {
+            font-size: 13px;
+            color: var(--text-weak);
+        }
+        
+        /* ==================== 响应式布局 ==================== */
+        @media (max-width: 1440px) {
+            .container {
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 1200px) {
+            .container {
+                padding: 16px;
+            }
+            .card {
+                padding: 28px;
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .container {
+                padding: 12px;
+            }
+            .card {
+                padding: 24px;
+            }
+            .page-title {
+                font-size: 22px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 16px;
+            }
+            .card {
+                padding: 20px;
+            }
+            .btn-group {
+                flex-direction: column;
+            }
+            .page-title {
+                font-size: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 12px;
+            }
+            .card {
+                padding: 16px;
+            }
+            .page-title {
+                font-size: 18px;
+            }
+            .form-input {
+                height: 44px;
+                font-size: 13px;
+            }
+            .form-label {
+                font-size: 13px;
+            }
+            .btn {
+                padding: 10px 20px;
+                font-size: 13px;
+            }
+            .dish-info {
+                padding: 12px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .container {
+                padding: 10px;
+            }
+            .card {
+                padding: 12px;
+            }
+            .page-title {
+                font-size: 16px;
+            }
+            .form-input {
+                height: 40px;
+                font-size: 12px;
+                padding: 0 12px;
+            }
+            .form-label {
+                font-size: 12px;
+            }
+            .btn {
+                padding: 8px 16px;
+                font-size: 12px;
+            }
+            .form-group {
+                margin-bottom: 16px;
+            }
+            .dish-info {
+                padding: 10px;
+            }
+            .dish-info-icon {
+                width: 40px;
+                height: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 页面标题区域 -->
+        <div class="page-header">
+            <h1 class="page-title">编辑菜品</h1>
+            <p class="page-desc">修改菜品信息</p>
+        </div>
+        
+        <!-- 消息提示区域（有消息时显示） -->
+        {% if msg %}
+        <div class="msg {{ 'msg-success' if '成功' in msg else 'msg-error' }}">
+            {{ msg }}
+        </div>
+        {% endif %}
+        
+        <!-- 编辑表单卡片 -->
+        <div class="card">
+            <!-- 当前菜品信息展示 -->
+            <div class="dish-info">
+                <div class="dish-info-icon">
+                    <!-- 菜品图标SVG -->
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 8h1a4 4 0 0 1 0 8h-1"></path>
+                        <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path>
+                        <line x1="6" y1="1" x2="6" y2="4"></line>
+                        <line x1="10" y1="1" x2="10" y2="4"></line>
+                        <line x1="14" y1="1" x2="14" y2="4"></line>
+                    </svg>
+                </div>
+                <div class="dish-info-text">
+                    <h4>{{ dish.name }}</h4>
+                    <p>ID: {{ dish.id }} | 分类: {{ dish.category }}</p>
+                </div>
+            </div>
+            
+            <!-- 编辑表单（POST提交） -->
+            <form method="post">
+                <!-- 菜品名称输入 -->
+                <div class="form-group">
+                    <label class="form-label">菜品名称 *</label>
+                    <input type="text" name="name" class="form-input" value="{{ dish.name }}" required placeholder="请输入菜品名称">
+                </div>
+                
+                <!-- 分类输入 -->
+                <div class="form-group">
+                    <label class="form-label">分类 *</label>
+                    <input type="text" name="category" class="form-input" value="{{ dish.category }}" required placeholder="如：包子类、粥品类、西式早餐">
+                </div>
+                
+                <!-- 价格输入 -->
+                <div class="form-group">
+                    <label class="form-label">价格（元）*</label>
+                    <input type="number" name="price" step="0.1" min="0.1" class="form-input" value="{{ dish.price }}" required placeholder="请输入价格">
+                    <p class="form-hint">价格必须大于0</p>
+                </div>
+                
+                <!-- 每日限量输入 -->
+                <div class="form-group">
+                    <label class="form-label">每日限量 *</label>
+                    <input type="number" name="daily_limit" class="form-input" value="{{ dish.daily_limit }}" required placeholder="如：50，-1表示不限量">
+                    <p class="form-hint">输入 -1 表示不限制数量</p>
+                </div>
+                
+                <!-- 操作按钮组 -->
+                <div class="btn-group">
+                    <!-- 保存修改按钮 -->
+                    <button type="submit" class="btn btn-primary">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                            <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                            <polyline points="7 3 7 8 15 8"></polyline>
+                        </svg>
+                        保存修改
+                    </button>
+                    <!-- 返回列表按钮 -->
+                    <a href="{{ url_for('admin.dishes') }}" class="btn btn-secondary">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="19" y1="12" x2="5" y2="12"></line>
+                            <polyline points="12 19 5 12 12 5"></polyline>
+                        </svg>
+                        返回列表
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

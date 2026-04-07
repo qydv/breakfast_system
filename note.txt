@@ -1,0 +1,38 @@
+breakfast_system/
+├── blueprints/               # 蓝图模块（按功能分组）
+│   ├── __init__.py           # 空文件，标识 blueprints 为包
+│   ├── admin.py              # 管理员后台路由（用户管理、菜品、订单等）
+│   ├── auth.py               # 认证路由（登录、注册、退出）
+│   └── user.py               # 普通用户路由（首页、预订、订单查询）
+├── static/                    # 静态文件（CSS、图片等）
+│   └── style.css              # 全局样式表（原 COMMON_CSS 内容）
+├── templates/                 # HTML 模板
+│   ├── admin/                 # 管理员后台模板
+│   │   ├── admins.html        # 管理员管理页面
+│   │   ├── dishes_add.html    # 新增菜品页面
+│   │   ├── dishes.html        # 菜品列表页面
+│   │   ├── index.html         # 管理员首页
+│   │   ├── logs.html          # 操作日志页面
+│   │   ├── order_confirm_fail.html  # 订单确认失败页面
+│   │   ├── orders.html        # 订单管理页面
+│   │   ├── recharge.html      # 充值页面
+│   │   ├── recharge_records.html  # 充值记录页面
+│   │   ├── settings.html      # 系统设置页面
+│   │   └── users.html         # 用户管理页面
+│   ├── auth/                  # 认证相关模板
+│   │   ├── forgot_password.html  # 忘记密码页面
+│   │   ├── login.html         # 登录页面
+│   │   └── register.html      # 注册页面
+│   └── user/                  # 普通用户模板
+│       ├── balance_insufficient.html  # 余额不足提示页
+│       ├── book.html           # 预订早餐页面
+│       ├── book_success.html   # 预订成功页面
+│       ├── change_password.html  # 修改密码页面
+│       ├── home.html           # 用户首页
+│       ├── not_bookable.html   # 非预订时段提示页
+│       └── orders.html         # 我的订单页面
+├── app.py                      # 应用入口，创建 Flask 实例并注册蓝图
+├── config.py                   # 配置文件（数据库路径、密钥、端口等）
+├── models.py                   # 数据库连接、初始化及模型相关函数
+├── utils.py                    # 工具函数（密码加密、余额操作、日志、统计等）
+└── requirements.txt            # （可选）项目依赖清单
